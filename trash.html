@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -234,7 +235,9 @@ padding:6px 5px;
 
 <h2>🗑️ Trash / Recycle Bin</h2>
 
-
+<div style="font-size:13px;color:#666;margin-bottom:10px" id="pageTitle">
+Loading...
+</div>
 
 <div class="deleteModeBar" id="modeBar">
 
@@ -249,7 +252,6 @@ Common Edit / Delete Mode
 </div>
 
 <div style="overflow-x:auto">
-
 
 <table>
 
@@ -379,6 +381,44 @@ const $=id=>document.getElementById(id);
 let unlocked=false;
 let pendingAction=null;
 let toastTimer=null;
+let currentTrashData=[];
+
+
+/* =====================================================
+   PAGE IDENTIFICATION
+===================================================== */
+
+const params=new URLSearchParams(location.search);
+
+const pageKey=params.get("page");
+
+const pageNames={
+sound:"Sound System",
+light:"Light",
+pandal:"Pandal",
+jharkila:"Jharkila Labour",
+bakaya:"Bakaya",
+abakya:"Diary Hisaab"
+};
+
+if(!pageKey || !pageNames[pageKey]){
+
+$("pageTitle").textContent="गलत Trash Page";
+
+$("tbody").innerHTML=`
+<tr>
+<td colspan="4" class="empty">
+❌ गलत या अधूरा Trash Link।
+</td>
+</tr>
+`;
+
+throw new Error("Invalid Trash Page");
+
+}
+
+$("pageTitle").textContent=
+"📂 "+pageNames[pageKey]+" का Trash";
 
 
 /* CUSTOM TOAST */
@@ -592,15 +632,11 @@ pendingAction=null;
 if(action){
 
 if(action.type==="restore"){
-
 await restoreData(action.id);
-
 }
 
 if(action.type==="permanent"){
-
 await requestPermanent(action.id);
-
 }
 
 }
@@ -662,6 +698,25 @@ return String(value??"").replace(/[&<>"']/g,c=>({
 }
 
 
+/* DATE FORMAT */
+
+function dateLabel(value){
+
+if(!value)return "";
+
+if(typeof value==="number"){
+return new Date(value).toLocaleDateString("hi-IN");
+}
+
+if(value.seconds){
+return new Date(value.seconds*1000).toLocaleDateString("hi-IN");
+}
+
+return String(value);
+
+}
+
+
 /* TRASH DISPLAY */
 
 function renderTrash(snap){
@@ -672,19 +727,28 @@ snap.forEach(d=>{
 
 let x=d.data();
 
+/* सिर्फ वर्तमान पेज का डेटा */
+
+if(x.sourcePage!==pageKey)return;
+
+const data=x.data||{};
+
 arr.push({
 
 id:d.id,
 
-date:x.date||"",
-work:x.work||"",
-place:x.place||"",
+date:data.date||data.time||"",
+work:data.work||data.name||data.text||data.amount||x.recordTitle||"",
+place:data.place||data.location||data.address||"",
 
 deletedAt:Number(x.deletedAt)||0
 
 });
 
 });
+
+
+currentTrashData=arr;
 
 
 /* NEWEST FIRST */
@@ -715,7 +779,7 @@ $("tbody").innerHTML=arr.map(x=>`
 
 <tr>
 
-<td>${escapeHTML(x.date)}</td>
+<td>${escapeHTML(dateLabel(x.date))}</td>
 
 <td>${escapeHTML(x.work)}</td>
 
@@ -763,15 +827,11 @@ if(!btn)return;
 const id=btn.dataset.id;
 
 if(btn.dataset.action==="restore"){
-
 requestRestore(id);
-
 }
 
 if(btn.dataset.action==="permanent"){
-
 requestPermanent(id);
-
 }
 
 });
@@ -779,9 +839,14 @@ requestPermanent(id);
 
 /* FIREBASE REALTIME */
 
-onSnapshot(
+/*
+   एक ही app_trash collection पढ़ेगा।
+   लेकिन स्क्रीन पर सिर्फ pageKey वाले रिकॉर्ड दिखेंगे।
+*/
 
-collection(db,"main_list_trash"),
+const unsubscribe=onSnapshot(
+
+collection(db,"app_trash"),
 
 snap=>{
 
@@ -873,11 +938,7 @@ if(!unlocked)return;
 try{
 
 const trashRef=doc(
-db,"main_list_trash",id
-);
-
-const mainRef=doc(
-db,"main_list",id
+db,"app_trash",id
 );
 
 const snap=await getDoc(trashRef);
@@ -894,13 +955,57 @@ return;
 
 }
 
+const item=snap.data();
+
+/* सुरक्षा: दूसरे पेज का रिकॉर्ड Restore नहीं होगा */
+
+if(item.sourcePage!==pageKey){
+
+showMessage(
+"Access Denied",
+"यह रिकॉर्ड इस पेज का नहीं है।",
+"⚠️"
+);
+
+return;
+
+}
+
+if(!item.sourceCollection || !item.sourceId || !item.data){
+
+showMessage(
+"Restore Failed",
+"इस रिकॉर्ड की Restore जानकारी अधूरी है।",
+"❌"
+);
+
+return;
+
+}
+
+const originalRef=doc(
+db,
+item.sourceCollection,
+item.sourceId
+);
+
+const originalSnap=await getDoc(originalRef);
+
+if(originalSnap.exists()){
+
+showMessage(
+"Record Already Exists",
+"पुराने कलेक्शन में इसी ID का रिकॉर्ड पहले से मौजूद है।",
+"⚠️"
+);
+
+return;
+
+}
+
 const batch=writeBatch(db);
 
-const data={...snap.data()};
-
-delete data.deletedAt;
-
-batch.set(mainRef,data);
+batch.set(originalRef,item.data);
 
 batch.delete(trashRef);
 
@@ -908,7 +1013,7 @@ await batch.commit();
 
 showMessage(
 "Successfully Restored!",
-"✅ रिकॉर्ड Main List में वापस आ गया।",
+"✅ रिकॉर्ड अपने पुराने पेज पर वापस आ गया।",
 "🎉"
 );
 
@@ -935,9 +1040,29 @@ if(!unlocked)return;
 
 try{
 
-await deleteDoc(
-doc(db,"main_list_trash",id)
+const trashRef=doc(
+db,"app_trash",id
 );
+
+const snap=await getDoc(trashRef);
+
+if(!snap.exists())return;
+
+/* दूसरे पेज का रिकॉर्ड Delete नहीं होगा */
+
+if(snap.data().sourcePage!==pageKey){
+
+showMessage(
+"Access Denied",
+"यह रिकॉर्ड इस पेज का नहीं है।",
+"⚠️"
+);
+
+return;
+
+}
+
+await deleteDoc(trashRef);
 
 showMessage(
 "Deleted Successfully!",
@@ -963,6 +1088,17 @@ showMessage(
 /* INITIAL SECURITY */
 
 securityUI();
+
+
+/* PAGE CLOSE */
+
+window.addEventListener("pagehide",()=>{
+
+unsubscribe();
+
+unlocked=false;
+
+});
 
 </script>
 
