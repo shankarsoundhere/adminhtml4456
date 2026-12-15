@@ -592,40 +592,6 @@ updateDoc,
 writeBatch
 
 } from "./firebase.js";
-/* SAFE ATOMIC TRASH SYSTEM */
-async function moveRecordToTrash(sourcePage, sourceCollection, sourceId, recordTitle = "") {
-    // पहले मूल रिकॉर्ड की जाँच करें
-    const originalRef = doc(db, sourceCollection, sourceId);
-    const originalSnap = await getDoc(originalRef);
-
-    if (!originalSnap.exists()) {
-        throw new Error("मूल रिकॉर्ड नहीं मिला।");
-    }
-
-    const originalData = originalSnap.data();
-
-    // Trash में नया रिकॉर्ड और पुराने रिकॉर्ड का Delete एक ही Batch में
-    const batch = writeBatch(db);
-    const trashRef = doc(collection(db, "app_trash"));
-
-    batch.set(trashRef, {
-        sourcePage,
-        sourceCollection,
-        sourceId,
-        recordTitle,
-        data: originalData,
-        deletedAt: Date.now()
-    });
-
-    batch.delete(originalRef);
-
-    // दोनों काम सफल होंगे या दोनों में से कोई भी लागू नहीं होगा
-    await batch.commit();
-
-    return true;
-}
-
-
 
 
 
@@ -1605,39 +1571,58 @@ function(){
 window.confirmDelete =
 async function(){
 
-
     if(!isActionUnlocked){
         $("deleteModal").style.display = "none";
         openPasswordPrompt({ type: "delete", id: deleteId });
         return;
     }
 
-    if(!deleteId)
-        return;
+    if(!deleteId) return;
 
+    const sourceCollection = colName();
+    const sourceId = deleteId;
 
     try{
+        // पहले मूल रिकॉर्ड पढ़ें, ताकि Trash में पूरा डेटा सुरक्षित रहे।
+        const originalRef = doc(db, sourceCollection, sourceId);
+        const originalSnap = await getDoc(originalRef);
 
+        if(!originalSnap.exists()){
+            throw new Error("मूल रिकॉर्ड नहीं मिला।");
+        }
 
-        await moveRecordToTrash("light", colName(), deleteId);
+        const originalData = originalSnap.data();
+        const recordTitle = [
+            originalData.date,
+            originalData.work,
+            originalData.place,
+            originalData.note
+        ].filter(Boolean).join(" | ").slice(0, 200);
 
+        // एक ही batch में Trash में सेव और मूल रिकॉर्ड delete होगा।
+        // इससे आधा काम होने (Trash में सेव, लेकिन मूल न हटना या उल्टा) से बचेंगे।
+        const batch = writeBatch(db);
+        const trashRef = doc(collection(db, "app_trash"));
 
-        deleteId =
-            null;
+        batch.set(trashRef, {
+            sourcePage: "light",
+            sourceCollection,
+            sourceId,
+            recordTitle,
+            data: originalData,
+            deletedAt: Date.now()
+        });
 
+        batch.delete(originalRef);
+        await batch.commit();
 
-        $("deleteModal").style.display =
-            "none";
+        deleteId = null;
+        $("deleteModal").style.display = "none";
 
-
+    } catch(error){
+        console.error("Light Mistri Trash Error:", error);
+        alert("डेटा Trash में नहीं जा सका। कृपया इंटरनेट/Firebase जाँचें और दोबारा कोशिश करें।\n\n" + (error.message || "Unknown error"));
     }
-
-    catch(error){
-
-        console.error(error);
-
-    }
-
 };
 
 
@@ -2204,187 +2189,7 @@ function(){
     </table>
 
 
-    
-<a href="trash.html?page=light" id="sharedTrashButton" style="position:fixed;right:14px;bottom:18px;z-index:9999;background:#343a40;color:#fff;padding:11px 16px;border-radius:30px;text-decoration:none;font-weight:bold;box-shadow:0 3px 12px #0004">🗑️ Trash</a>
-
-<script>
-/* DRAGGABLE TRASH BUTTON - light.html */
-(function(){
-  const btn = document.getElementById("sharedTrashButton");
-  if (!btn) return;
-
-  const storageKey = "trashButtonPosition_light";
-  let dragging = false;
-  let moved = false;
-  let startX = 0, startY = 0;
-  let startLeft = 0, startTop = 0;
-  let suppressClick = false;
-
-  btn.style.position = "fixed";
-  btn.style.right = "auto";
-  btn.style.bottom = "auto";
-  btn.style.zIndex = "99999";
-  btn.style.touchAction = "none";
-  btn.style.userSelect = "none";
-  btn.style.webkitUserSelect = "none";
-  btn.style.cursor = "grab";
-
-  function clamp(value, min, max) { return Math.max(min, Math.min(value, max)); }
-  function place(left, top, save) {
-    const maxLeft = Math.max(0, window.innerWidth - btn.offsetWidth);
-    const maxTop = Math.max(0, window.innerHeight - btn.offsetHeight);
-    const x = clamp(left, 0, maxLeft);
-    const y = clamp(top, 0, maxTop);
-    btn.style.left = x + "px";
-    btn.style.top = y + "px";
-    if (save) localStorage.setItem(storageKey, JSON.stringify({left:x, top:y}));
-  }
-
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch(e) {}
-  if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
-    place(saved.left, saved.top, false);
-  } else {
-    // Default position: bottom-right, matching the previous button placement.
-    requestAnimationFrame(() => place(window.innerWidth - btn.offsetWidth - 14, window.innerHeight - btn.offsetHeight - 18, false));
-  }
-
-  btn.addEventListener("pointerdown", function(e) {
-    if (e.button !== undefined && e.button !== 0) return;
-    dragging = true; moved = false;
-    const rect = btn.getBoundingClientRect();
-    startX = e.clientX; startY = e.clientY;
-    startLeft = rect.left; startTop = rect.top;
-    btn.style.cursor = "grabbing";
-    try { btn.setPointerCapture(e.pointerId); } catch(err) {}
-  });
-
-  btn.addEventListener("pointermove", function(e) {
-    if (!dragging) return;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-    if (moved) {
-      e.preventDefault();
-      place(startLeft + dx, startTop + dy, false);
-    }
-  });
-
-  function stopDrag() {
-    if (!dragging) return;
-    dragging = false;
-    btn.style.cursor = "grab";
-    if (moved) {
-      const rect = btn.getBoundingClientRect();
-      place(rect.left, rect.top, true);
-      suppressClick = true;
-      setTimeout(() => { suppressClick = false; }, 500);
-    }
-  }
-  btn.addEventListener("pointerup", stopDrag);
-  btn.addEventListener("pointercancel", stopDrag);
-  btn.addEventListener("lostpointercapture", stopDrag);
-  btn.addEventListener("click", function(e) {
-    if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
-  }, true);
-
-  window.addEventListener("resize", function() {
-    const rect = btn.getBoundingClientRect();
-    place(rect.left, rect.top, true);
-  });
-})();
-</script>
-
-
-<script>
-/* DRAGGABLE TRASH BUTTON - light.html */
-(function(){
-  const btn = document.getElementById("sharedTrashButton");
-  if (!btn) return;
-
-  const storageKey = "trashButtonPosition_light";
-  let dragging = false;
-  let moved = false;
-  let startX = 0, startY = 0;
-  let startLeft = 0, startTop = 0;
-  let suppressClick = false;
-
-  btn.style.position = "fixed";
-  btn.style.right = "auto";
-  btn.style.bottom = "auto";
-  btn.style.zIndex = "99999";
-  btn.style.touchAction = "none";
-  btn.style.userSelect = "none";
-  btn.style.webkitUserSelect = "none";
-  btn.style.cursor = "grab";
-
-  function clamp(value, min, max) { return Math.max(min, Math.min(value, max)); }
-  function place(left, top, save) {
-    const maxLeft = Math.max(0, window.innerWidth - btn.offsetWidth);
-    const maxTop = Math.max(0, window.innerHeight - btn.offsetHeight);
-    const x = clamp(left, 0, maxLeft);
-    const y = clamp(top, 0, maxTop);
-    btn.style.left = x + "px";
-    btn.style.top = y + "px";
-    if (save) localStorage.setItem(storageKey, JSON.stringify({left:x, top:y}));
-  }
-
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch(e) {}
-  if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
-    place(saved.left, saved.top, false);
-  } else {
-    // Default position: bottom-right, matching the previous button placement.
-    requestAnimationFrame(() => place(window.innerWidth - btn.offsetWidth - 14, window.innerHeight - btn.offsetHeight - 18, false));
-  }
-
-  btn.addEventListener("pointerdown", function(e) {
-    if (e.button !== undefined && e.button !== 0) return;
-    dragging = true; moved = false;
-    const rect = btn.getBoundingClientRect();
-    startX = e.clientX; startY = e.clientY;
-    startLeft = rect.left; startTop = rect.top;
-    btn.style.cursor = "grabbing";
-    try { btn.setPointerCapture(e.pointerId); } catch(err) {}
-  });
-
-  btn.addEventListener("pointermove", function(e) {
-    if (!dragging) return;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-    if (moved) {
-      e.preventDefault();
-      place(startLeft + dx, startTop + dy, false);
-    }
-  });
-
-  function stopDrag() {
-    if (!dragging) return;
-    dragging = false;
-    btn.style.cursor = "grab";
-    if (moved) {
-      const rect = btn.getBoundingClientRect();
-      place(rect.left, rect.top, true);
-      suppressClick = true;
-      setTimeout(() => { suppressClick = false; }, 500);
-    }
-  }
-  btn.addEventListener("pointerup", stopDrag);
-  btn.addEventListener("pointercancel", stopDrag);
-  btn.addEventListener("lostpointercapture", stopDrag);
-  btn.addEventListener("click", function(e) {
-    if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
-  }, true);
-
-  window.addEventListener("resize", function() {
-    const rect = btn.getBoundingClientRect();
-    place(rect.left, rect.top, true);
-  });
-})();
-</script>
-
-</body>
+    </body>
 
     </html>
 
@@ -2459,8 +2264,6 @@ loadData();
 })();
 
 </script>
-
-
 
 
 </body>
