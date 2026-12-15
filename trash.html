@@ -1,13 +1,711 @@
+
 <!DOCTYPE html>
-<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trash - Sound System</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#343a40"><style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f1f3f6;margin:0;padding:12px;color:#222}.box{max-width:1000px;margin:auto;background:#fff;padding:16px;border-radius:12px;box-shadow:0 3px 14px #0001}h2{text-align:center;margin:5px 0 14px}.sub{text-align:center;color:#666;font-size:13px;margin-bottom:12px}.top{display:flex;gap:8px;flex-wrap:wrap}.top a,.btn{display:inline-block;padding:10px 13px;border:0;border-radius:7px;background:#343a40;color:white;text-decoration:none;cursor:pointer;font-size:14px}.tableWrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:15px;min-width:560px}th,td{border:1px solid #ddd;padding:9px 7px;text-align:center;font-size:13px;word-break:break-word}th{background:#343a40;color:#fff}.restore{background:#198754}.permanent{background:#dc3545}.empty{text-align:center;padding:28px;color:#777}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:11px 18px;border-radius:8px;display:none;z-index:10;max-width:90%}.error{color:#b02a37;text-align:center;padding:10px}</style></head><body><div class="box"><h2>🗑️ Trash / Recycle Bin</h2><div class="sub" id="pageName">Deleted Records</div><div class="top"><a href="index.html">← Dashboard</a><a href="javascript:history.back()">← Back</a></div><div id="error" class="error"></div><div class="tableWrap"><table><thead><tr><th>दिनांक</th><th>काम / विवरण</th><th>कहां जाएगा</th><th>Action</th></tr></thead><tbody id="trashBody"><tr><td colspan="4">Loading...</td></tr></tbody></table></div></div><div class="toast" id="toast"></div><script type="module">
-import {db,collection,onSnapshot,doc,getDoc,writeBatch,deleteDoc} from "./firebase.js";
-const params=new URLSearchParams(location.search);const page=params.get("page")||"";const slot=params.get("slot");const names={sound:"Sound System",light:"Light",pandal:"Pandal",jharkila:"Jharkila Labour",bakaya:"Bakaya",abakya:"Diary Hisaab"};const allowed=Object.keys(names);const body=document.getElementById("trashBody");const err=document.getElementById("error");document.getElementById("pageName").textContent=names[page]?names[page]+" — Deleted Records":"Invalid Trash Page";
-if(!allowed.includes(page)){body.innerHTML='<tr><td colspan="4">गलत Trash Page. कृपया संबंधित पेज के Trash बटन से खोलें।</td></tr>';throw new Error("Invalid Trash Page");}
-function toast(t){const x=document.getElementById("toast");x.textContent=t;x.style.display="block";setTimeout(()=>x.style.display="none",2600)}function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function displayDate(d){return d.date||d.time||d.deletedAt||""}function displayWork(d,r){return d.work||d.name||d.text||d.note||d.amount||r.recordTitle||r.sourceCollection}function displayPlace(d){return d.place||d.location||d.address||"—"}
-let current=[];onSnapshot(collection(db,"app_trash"),snap=>{current=[];snap.forEach(x=>{const r={id:x.id,...x.data()};if(r.sourcePage===page)current.push(r)});current.sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0));render()},e=>{err.textContent="Trash लोड नहीं हुआ: "+e.message});
-function render(){if(!current.length){body.innerHTML='<tr><td colspan="4" class="empty">इस पेज का Trash खाली है।</td></tr>';return}body.innerHTML=current.map(r=>{const d=r.data||{};return `<tr><td>${esc(displayDate(d))}</td><td>${esc(displayWork(d,r))}</td><td>${esc(displayPlace(d))}</td><td><button class="btn restore" data-restore="${esc(r.id)}">↩ Restore</button> <button class="btn permanent" data-delete="${esc(r.id)}">Permanent Delete</button></td></tr>`}).join("");body.querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>restore(b.dataset.restore));body.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>permanentDelete(b.dataset.delete))}
-async function restore(id){const r=current.find(x=>x.id===id);if(!r||r.sourcePage!==page)return;if(!r.sourceCollection||!r.sourceId||!r.data){toast("रिकॉर्ड की जानकारी अधूरी है।");return}try{const batch=writeBatch(db);batch.set(doc(db,r.sourceCollection,r.sourceId),r.data);batch.delete(doc(db,"app_trash",id));await batch.commit();toast("रिकॉर्ड Restore हो गया ✓")}catch(e){toast("Restore नहीं हुआ: "+e.message)}}
-async function permanentDelete(id){const r=current.find(x=>x.id===id);if(!r||r.sourcePage!==page)return;if(!confirm("यह रिकॉर्ड हमेशा के लिए Delete करना है?"))return;try{await deleteDoc(doc(db,"app_trash",id));toast("हमेशा के लिए Delete हो गया")}catch(e){toast("Delete नहीं हुआ: "+e.message)}}
-</script></body></html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trash - Sound System</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#343a40">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+font-family:Arial,sans-serif;
+background:#f1f3f6;
+padding:10px;
+margin:0;
+}
+
+.box{
+max-width:1000px;
+margin:auto;
+background:white;
+padding:15px;
+border-radius:12px;
+box-shadow:0 3px 15px #00000010;
+}
+
+h2{margin-top:5px}
+
+button{
+padding:10px;
+border:0;
+border-radius:7px;
+color:white;
+background:#343a40;
+cursor:pointer;
+font-size:14px;
+}
+
+button:disabled{opacity:.6;cursor:not-allowed}
+
+.topBtn{width:100%;margin:5px 0}
+.backBtn{background:#007bff}
+.restoreBtn{background:#28a745}
+.deleteBtn{background:#dc3545}
+
+table{
+width:100%;
+border-collapse:collapse;
+table-layout:fixed;
+margin-top:15px;
+}
+
+th,td{
+border:1px solid #ccc;
+padding:8px 4px;
+text-align:center;
+font-size:13px;
+word-break:break-word;
+}
+
+th{background:#343a40;color:white}
+
+.actionBtn{
+width:auto;
+padding:7px 9px;
+margin:2px;
+}
+
+.locked{opacity:.4}
+
+.deleteModeBar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:8px;
+background:#fff3cd;
+border:1px solid #ffeeba;
+color:#856404;
+padding:10px;
+border-radius:8px;
+margin:12px 0;
+font-weight:bold;
+font-size:13px;
+}
+
+.deleteModeBar.unlocked{
+background:#d4edda;
+border-color:#c3e6cb;
+color:#155724;
+}
+
+.empty{
+text-align:center;
+padding:30px 10px;
+color:#777;
+}
+
+.popup{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.65);
+justify-content:center;
+align-items:center;
+z-index:9999;
+padding:15px;
+}
+
+.popupBox{
+background:white;
+padding:22px;
+border-radius:15px;
+width:100%;
+max-width:380px;
+text-align:center;
+box-shadow:0 10px 40px #0004;
+animation:popupShow .2s ease;
+}
+
+@keyframes popupShow{
+from{transform:scale(.9);opacity:0}
+to{transform:scale(1);opacity:1}
+}
+
+.popupIcon{font-size:42px;margin-bottom:8px}
+.popupBox h3{margin:8px 0}
+
+.popupBox p{
+font-size:14px;
+color:#666;
+line-height:1.5;
+}
+
+.popupBox input{
+width:100%;
+padding:13px;
+margin:10px 0;
+font-size:16px;
+border:1px solid #ccc;
+border-radius:8px;
+outline:none;
+}
+
+.popupBox input:focus{border-color:#007bff}
+
+.popupBtn{
+width:100%;
+margin-top:8px;
+padding:12px;
+font-weight:bold;
+}
+
+.blue{background:#007bff}
+.green{background:#28a745}
+.red{background:#dc3545}
+.gray{background:#6c757d}
+
+.toast{
+position:fixed;
+top:20px;
+left:50%;
+transform:translate(-50%,-100px);
+background:#222;
+color:white;
+padding:13px 20px;
+border-radius:10px;
+font-size:14px;
+z-index:10001;
+box-shadow:0 5px 20px #0003;
+transition:.3s;
+width:max-content;
+max-width:90%;
+text-align:center;
+}
+
+.toast.show{transform:translate(-50%,0)}
+.toast.success{background:#198754}
+.toast.error{background:#dc3545}
+.toast.info{background:#343a40}
+
+@media(max-width:500px){
+th,td{font-size:11px;padding:6px 2px}
+.actionBtn{font-size:11px;padding:6px 5px}
+.box{padding:10px}
+.deleteModeBar{font-size:12px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>🗑️ Trash / Recycle Bin</h2>
+
+<div class="deleteModeBar" id="modeBar">
+<label>
+<input type="checkbox" id="modeCheck"
+style="width:17px;height:17px;vertical-align:middle;">
+Common Edit / Delete Mode
+</label>
+<span id="modeStatus">🔒 OFF</span>
+</div>
+
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>पेज</th>
+<th>दिनांक</th>
+<th>काम</th>
+<th>कहां जाएगा</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="tbody">
+<tr><td colspan="5">Loading...</td></tr>
+</tbody>
+</table>
+</div>
+
+</div>
+
+<!-- PASSWORD POPUP -->
+<div class="popup" id="passPopup">
+<div class="popupBox">
+<div class="popupIcon">🔐</div>
+<h3>Security Password</h3>
+<p>आगे बढ़ने के लिए Password डालें।</p>
+
+<input type="password" id="passInput"
+placeholder="Password डालें" autocomplete="off">
+
+<p id="passError" style="color:red"></p>
+
+<button class="popupBtn blue" id="verifyBtn"
+onclick="verifyPassword()">Unlock</button>
+
+<button class="popupBtn gray"
+onclick="closePassword()">Cancel</button>
+</div>
+</div>
+
+<!-- CONFIRMATION POPUP -->
+<div class="popup" id="confirmPopup">
+<div class="popupBox">
+<div class="popupIcon" id="confirmIcon">⚠️</div>
+<h3 id="confirmTitle">क्या आप निश्चित हैं?</h3>
+<p id="confirmMessage"></p>
+
+<button class="popupBtn red" id="confirmYes">
+हाँ, आगे बढ़ें
+</button>
+
+<button class="popupBtn gray" id="confirmNo">
+Cancel
+</button>
+</div>
+</div>
+
+<!-- MESSAGE POPUP -->
+<div class="popup" id="messagePopup">
+<div class="popupBox">
+<div class="popupIcon" id="messageIcon">✅</div>
+<h3 id="messageTitle">Success</h3>
+<p id="messageText"></p>
+<button class="popupBtn blue" onclick="closeMessage()">OK</button>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+
+import {
+db,
+collection,
+onSnapshot,
+doc,
+getDoc,
+writeBatch,
+deleteDoc
+} from "./firebase.js";
+
+const $ = id => document.getElementById(id);
+
+const TRASH_COLLECTION = "app_trash";
+
+let unlocked = false;
+let pendingAction = null;
+let toastTimer = null;
+
+/* TOAST */
+function showToast(message,type="info"){
+const t=$("toast");
+clearTimeout(toastTimer);
+t.textContent=message;
+t.className="toast show "+type;
+
+toastTimer=setTimeout(()=>{
+t.classList.remove("show");
+},3000);
+}
+
+/* MESSAGE */
+function showMessage(title,message,icon="✅"){
+$("messageTitle").textContent=title;
+$("messageText").textContent=message;
+$("messageIcon").textContent=icon;
+$("messagePopup").style.display="flex";
+}
+
+window.closeMessage=()=>{
+$("messagePopup").style.display="none";
+};
+
+/* CONFIRM */
+function showConfirm(title,message,icon="⚠️"){
+return new Promise(resolve=>{
+
+$("confirmTitle").textContent=title;
+$("confirmMessage").textContent=message;
+$("confirmIcon").textContent=icon;
+$("confirmPopup").style.display="flex";
+
+const yes=$("confirmYes");
+const no=$("confirmNo");
+
+function cleanup(result){
+$("confirmPopup").style.display="none";
+yes.removeEventListener("click",onYes);
+no.removeEventListener("click",onNo);
+resolve(result);
+}
+
+function onYes(){cleanup(true)}
+function onNo(){cleanup(false)}
+
+yes.addEventListener("click",onYes);
+no.addEventListener("click",onNo);
+});
+}
+
+/* SECURITY UI */
+function securityUI(){
+
+$("modeCheck").checked=unlocked;
+
+$("modeStatus").textContent=
+unlocked?"🔓 ON":"🔒 OFF";
+
+$("modeBar").classList.toggle(
+"unlocked",unlocked
+);
+
+document.querySelectorAll(".secBtn").forEach(b=>{
+b.classList.toggle("locked",!unlocked);
+});
+}
+
+/* PASSWORD PROMPT */
+function passwordPrompt(action){
+pendingAction=action;
+
+$("passInput").value="";
+$("passError").textContent="";
+$("passPopup").style.display="flex";
+
+setTimeout(()=>$("passInput").focus(),100);
+}
+
+/* MODE CHECKBOX */
+$("modeCheck").addEventListener("change",function(){
+
+if(this.checked){
+this.checked=false;
+passwordPrompt(null);
+}else{
+unlocked=false;
+pendingAction=null;
+securityUI();
+showToast("Security Mode OFF","info");
+}
+});
+
+/* ENTER KEY */
+$("passInput").addEventListener("keydown",e=>{
+if(e.key==="Enter") verifyPassword();
+});
+
+/* PASSWORD VERIFY */
+window.verifyPassword=async()=>{
+
+const btn=$("verifyBtn");
+const entered=$("passInput").value.trim();
+
+if(!entered){
+$("passError").textContent="Password डालें।";
+return;
+}
+
+btn.disabled=true;
+btn.textContent="Checking...";
+
+try{
+
+const snap=await getDoc(doc(db,"security","config"));
+
+const saved=snap.exists()
+?String(snap.data().deletePassword||"")
+:"";
+
+if(!saved){
+$("passError").textContent=
+"पहले Dashboard से Password सेट करें।";
+return;
+}
+
+if(entered!==saved){
+$("passError").textContent="❌ गलत Password!";
+return;
+}
+
+unlocked=true;
+$("passPopup").style.display="none";
+securityUI();
+
+showToast("Security Mode ON 🔓","success");
+
+const action=pendingAction;
+pendingAction=null;
+
+if(action){
+if(action.type==="restore"){
+await restoreData(action.id);
+}
+if(action.type==="permanent"){
+await requestPermanent(action.id);
+}
+}
+
+}catch(err){
+console.error(err);
+$("passError").textContent="Firebase / Internet Error";
+}finally{
+btn.disabled=false;
+btn.textContent="Unlock";
+}
+};
+
+/* CLOSE PASSWORD */
+window.closePassword=()=>{
+$("passPopup").style.display="none";
+pendingAction=null;
+unlocked=false;
+securityUI();
+};
+
+/* PAGE CLOSE SECURITY */
+window.addEventListener("pagehide",()=>{
+unlocked=false;
+});
+
+/* SAFE HTML */
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+})[c]);
+}
+
+/* PAGE NAME */
+function pageName(key){
+const names={
+sound:"Sound",
+light:"Light",
+pandal:"Pandal",
+jharkila:"Jharkila",
+bakaya:"Bakaya",
+abakya:"Diary Hisaab"
+};
+return names[key]||key||"Other";
+}
+
+/* TRASH DISPLAY */
+function renderTrash(snap){
+
+let arr=[];
+
+snap.forEach(d=>{
+const x=d.data();
+const data=x.data||{};
+
+arr.push({
+id:d.id,
+sourcePage:x.sourcePage||"",
+sourceCollection:x.sourceCollection||"",
+sourceId:x.sourceId||"",
+date:data.date||x.date||"",
+work:data.work||data.name||data.text||x.recordTitle||"",
+place:data.place||data.workPlace||"",
+deletedAt:Number(x.deletedAt)||0
+});
+});
+
+arr.sort((a,b)=>b.deletedAt-a.deletedAt);
+
+if(!arr.length){
+$("tbody").innerHTML=`
+<tr>
+<td colspan="5" class="empty">🎉 Trash खाली है।</td>
+</tr>`;
+return;
+}
+
+$("tbody").innerHTML=arr.map(x=>`
+<tr>
+<td>${escapeHTML(pageName(x.sourcePage))}</td>
+<td>${escapeHTML(x.date)}</td>
+<td>${escapeHTML(x.work)}</td>
+<td>${escapeHTML(x.place)}</td>
+<td>
+<button class="actionBtn restoreBtn secBtn"
+data-action="restore" data-id="${escapeHTML(x.id)}">
+↩️ Undo
+</button>
+
+<button class="actionBtn deleteBtn secBtn"
+data-action="permanent" data-id="${escapeHTML(x.id)}">
+🗑️ Delete
+</button>
+</td>
+</tr>
+`).join("");
+
+securityUI();
+}
+
+/* BUTTON EVENTS */
+$("tbody").addEventListener("click",e=>{
+
+const btn=e.target.closest("button[data-action]");
+if(!btn)return;
+
+const id=btn.dataset.id;
+
+if(btn.dataset.action==="restore"){
+requestRestore(id);
+}
+
+if(btn.dataset.action==="permanent"){
+requestPermanent(id);
+}
+});
+
+/* REALTIME TRASH LISTENER */
+onSnapshot(
+collection(db,TRASH_COLLECTION),
+snap=>renderTrash(snap),
+err=>{
+console.error(err);
+$("tbody").innerHTML=`
+<tr>
+<td colspan="5" class="empty">
+डेटा लोड नहीं हुआ। Internet जाँचें।
+</td>
+</tr>`;
+showToast("Firebase Data Load Error","error");
+}
+);
+
+/* RESTORE REQUEST */
+window.requestRestore=id=>{
+
+if(!unlocked){
+passwordPrompt({type:"restore",id});
+return;
+}
+
+restoreData(id);
+};
+
+/* PERMANENT DELETE REQUEST */
+window.requestPermanent=async id=>{
+
+if(!unlocked){
+passwordPrompt({type:"permanent",id});
+return;
+}
+
+const ok=await showConfirm(
+"Permanent Delete?",
+"क्या आप इस रिकॉर्ड को हमेशा के लिए Delete करना चाहते हैं? इसे वापस नहीं लाया जा सकेगा।",
+"🗑️"
+);
+
+if(ok) await permanentDelete(id);
+};
+
+/* RESTORE DATA TO ORIGINAL COLLECTION */
+async function restoreData(id){
+
+if(!unlocked)return;
+
+try{
+
+const trashRef=doc(db,TRASH_COLLECTION,id);
+const snap=await getDoc(trashRef);
+
+if(!snap.exists()){
+showMessage(
+"Record Not Found",
+"यह रिकॉर्ड Trash में नहीं मिला।",
+"⚠️"
+);
+return;
+}
+
+const item=snap.data();
+
+const sourceCollection=item.sourceCollection;
+const sourceId=item.sourceId;
+const originalData=item.data;
+
+if(
+!sourceCollection ||
+!sourceId ||
+!originalData ||
+typeof originalData!=="object"
+){
+showMessage(
+"Restore Failed",
+"इस रिकॉर्ड की Original जानकारी अधूरी है।",
+"❌"
+);
+return;
+}
+
+/* Restore original ID and delete Trash record atomically */
+const batch=writeBatch(db);
+
+const originalRef=doc(
+db,
+sourceCollection,
+sourceId
+);
+
+batch.set(originalRef,originalData);
+batch.delete(trashRef);
+
+await batch.commit();
+
+showMessage(
+"Successfully Restored!",
+"रिकॉर्ड अपने पुराने पेज में वापस आ गया।",
+"🎉"
+);
+
+}catch(err){
+console.error(err);
+showMessage(
+"Restore Failed",
+"रिकॉर्ड Restore नहीं हो पाया। Internet जाँचें।",
+"❌"
+);
+}
+}
+
+/* PERMANENT DELETE */
+async function permanentDelete(id){
+
+if(!unlocked)return;
+
+try{
+
+await deleteDoc(doc(db,TRASH_COLLECTION,id));
+
+showMessage(
+"Deleted Successfully!",
+"रिकॉर्ड Trash से हमेशा के लिए Delete हो गया।",
+"🗑️"
+);
+
+}catch(err){
+console.error(err);
+showMessage(
+"Delete Failed",
+"रिकॉर्ड Delete नहीं हो पाया। Internet जाँचें।",
+"❌"
+);
+}
+}
+
+/* INITIAL SECURITY */
+securityUI();
+
+</script>
+
+<script src="pwa.js"></script>
+</body>
+</html>
