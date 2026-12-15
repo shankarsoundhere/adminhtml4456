@@ -294,19 +294,6 @@ onclick="printData()"
 
 
 <!-- =========================
-     TRASH BUTTON
-========================= -->
-
-<button
-type="button"
-style="background:#6c757d;"
-onclick="window.location.href='trash.html'"
->
-🗑️ Trash
-</button>
-
-
-<!-- =========================
      MAIN DATA
 ========================= -->
 
@@ -601,8 +588,7 @@ onSnapshot,
 deleteDoc,
 doc,
 getDoc,
-updateDoc,
-writeBatch
+updateDoc
 
 } from "./firebase.js";
 
@@ -1584,58 +1570,47 @@ function(){
 window.confirmDelete =
 async function(){
 
+
     if(!isActionUnlocked){
         $("deleteModal").style.display = "none";
         openPasswordPrompt({ type: "delete", id: deleteId });
         return;
     }
 
-    if(!deleteId) return;
+    if(!deleteId)
+        return;
 
-    const sourceCollection = colName();
-    const sourceId = deleteId;
 
     try{
-        // पहले मूल रिकॉर्ड पढ़ें, ताकि Trash में पूरा डेटा सुरक्षित रहे।
-        const originalRef = doc(db, sourceCollection, sourceId);
-        const originalSnap = await getDoc(originalRef);
 
-        if(!originalSnap.exists()){
-            throw new Error("मूल रिकॉर्ड नहीं मिला।");
-        }
 
-        const originalData = originalSnap.data();
-        const recordTitle = [
-            originalData.date,
-            originalData.work,
-            originalData.place,
-            originalData.note
-        ].filter(Boolean).join(" | ").slice(0, 200);
+        await deleteDoc(
 
-        // एक ही batch में Trash में सेव और मूल रिकॉर्ड delete होगा।
-        // इससे आधा काम होने (Trash में सेव, लेकिन मूल न हटना या उल्टा) से बचेंगे।
-        const batch = writeBatch(db);
-        const trashRef = doc(collection(db, "app_trash"));
+            doc(
+                db,
+                colName(),
+                deleteId
+            )
 
-        batch.set(trashRef, {
-            sourcePage: "light",
-            sourceCollection,
-            sourceId,
-            recordTitle,
-            data: originalData,
-            deletedAt: Date.now()
-        });
+        );
 
-        batch.delete(originalRef);
-        await batch.commit();
 
-        deleteId = null;
-        $("deleteModal").style.display = "none";
+        deleteId =
+            null;
 
-    } catch(error){
-        console.error("Light Mistri Trash Error:", error);
-        alert("डेटा Trash में नहीं जा सका। कृपया इंटरनेट/Firebase जाँचें और दोबारा कोशिश करें।\n\n" + (error.message || "Unknown error"));
+
+        $("deleteModal").style.display =
+            "none";
+
+
     }
+
+    catch(error){
+
+        console.error(error);
+
+    }
+
 };
 
 
