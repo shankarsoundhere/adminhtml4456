@@ -165,6 +165,8 @@ onSnapshot(trashRef,snap=>{
  render();
 },err=>{console.error(err);$("trashList").innerHTML='<div class="empty">Trash लोड नहीं हुआ। Firebase जाँचें।</div>';});
 updateSecurityUI();
+// Page-open security prompt; restore/permanent delete remain locked until verified.
+window.addEventListener("load",()=>openPasswordPrompt(null),{once:true});
 </script>
 </body>
 </html>
