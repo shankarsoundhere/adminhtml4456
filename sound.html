@@ -12,71 +12,184 @@
 
 <style>
 body{font-family:Arial;background:#f1f3f6;padding:10px;}
+
 .box{max-width:1000px;margin:auto;background:white;padding:15px;border-radius:10px;}
+
 input,button{width:100%;padding:10px;margin:5px 0;box-sizing:border-box;font-size:16px;}
 button{background:#28a745;color:white;border:none;border-radius:5px;cursor:pointer;}
-button:disabled{opacity:.6;cursor:not-allowed;}
+
 .dateWrap{position:relative;}
-.datePicker{position:absolute;left:0;top:5px;width:100%;height:42px;opacity:0;z-index:2;cursor:pointer;}
+.datePicker{
+position:absolute;
+left:0;
+top:5px;
+width:100%;
+height:42px;
+opacity:0;
+z-index:2;
+cursor:pointer;
+}
+
 table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px;}
-th,td{border:1px solid #000;padding:7px 4px;text-align:center;font-size:13px;word-break:break-word;}
+
+th,td{
+border:1px solid #000;
+padding:7px 4px;
+text-align:center;
+font-size:13px;
+word-break:break-word;
+}
+
 th{background:#4facfe;color:white;}
+
 th:nth-child(1),td:nth-child(1){width:22%;}
 th:nth-child(2),td:nth-child(2){width:28%;}
 th:nth-child(3),td:nth-child(3){width:30%;}
 th:nth-child(4),td:nth-child(4){width:20%;}
+
 tr{cursor:pointer;}
 tr:hover{background:#eee;}
-.actionBtn{padding:5px 7px;font-size:12px;margin:2px;width:auto;}
-.popup{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);justify-content:center;align-items:center;z-index:999;}
-.popup-box{background:white;padding:15px;border-radius:10px;width:90%;max-width:450px;box-shadow:0 10px 35px #0003;}
-.redBtn{background:#dc3545;}
+
+.actionBtn{
+padding:5px 7px;
+font-size:12px;
+margin:2px;
+width:auto;
+}
+
+.popup{
+display:none;
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,0.5);
+justify-content:center;
+align-items:center;
+z-index:999;
+}
+
+.popup-box{
+background:white;
+padding:15px;
+border-radius:10px;
+width:90%;
+max-width:450px;
+}
+
+.redBtn{background:red;}
 .blueBtn{background:#007bff;}
 
+/* COMMON EDIT / DELETE MODE BAR */
 .deleteModeBar{
-display:flex;align-items:center;justify-content:space-between;
-background:#fff3cd;border:1px solid #ffeeba;
-padding:8px 12px;border-radius:8px;margin:8px 0 12px;
-font-size:14px;font-weight:bold;color:#856404;
+display:flex;
+align-items:center;
+justify-content:space-between;
+background:#fff3cd;
+border:1px solid #ffeeba;
+padding:8px 12px;
+border-radius:8px;
+margin:8px 0 12px 0;
+font-size:14px;
+font-weight:bold;
+color:#856404;
 }
-.deleteModeBar.unlocked{background:#f8d7da;border-color:#f5c6cb;color:#721c24;}
-.deleteModeLabel{display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;}
-.deleteModeLabel input[type="checkbox"]{width:18px;height:18px;margin:0;cursor:pointer;}
-.actionBtnLocked{opacity:0.45;}
 
-.messageIcon{font-size:48px;margin:8px 0;}
-.messageTitle{margin:8px 0;font-size:21px;}
-.messageText{color:#666;font-size:14px;line-height:1.5;}
+.deleteModeBar.unlocked{
+background:#f8d7da;
+border-color:#f5c6cb;
+color:#721c24;
+}
+
+.deleteModeLabel{
+display:flex;
+align-items:center;
+gap:8px;
+cursor:pointer;
+margin:0;
+}
+
+.deleteModeLabel input[type="checkbox"]{
+width:18px;
+height:18px;
+margin:0;
+cursor:pointer;
+}
+
+.actionBtnLocked{
+opacity:0.45;
+}
 
 @media print{
-@page{size:A4;margin:8mm;}
-input,button,.actionBtn,.popup,h2,.datePicker,.deleteModeBar{display:none!important;}
-body{background:white;margin:0;padding:0;}
-.box{width:100%;max-width:100%;margin:0;padding:0;border-radius:0;}
-table{width:100%!important;border-collapse:collapse;table-layout:fixed;margin-top:0;}
-th,td{border:1px solid #000;padding:6px 8px;font-size:14px;word-break:break-word;}
-th{background:#d9d9d9!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-td:nth-child(2),td:nth-child(3){text-align:left;}
-th:nth-child(4),td:nth-child(4){display:none!important;}
+@page{
+size:A4;
+margin:8mm;
+}
+
+input,button,.actionBtn,.popup,h2,.datePicker,.deleteModeBar{
+display:none !important;
+}
+
+body{
+background:white;
+margin:0;
+padding:0;
+}
+
+.box{
+width:100%;
+max-width:100%;
+margin:0;
+padding:0;
+border-radius:0;
+}
+
+table{
+width:100% !important;
+border-collapse:collapse;
+table-layout:fixed;
+margin-top:0;
+}
+
+th,td{
+border:1px solid #000;
+padding:6px 8px;
+font-size:14px;
+word-break:break-word;
+}
+
+th{
+background:#d9d9d9 !important;
+color:#000 !important;
+-webkit-print-color-adjust:exact;
+print-color-adjust:exact;
+}
+
+td:nth-child(2),
+td:nth-child(3){
+text-align:left;
+}
+
+th:nth-child(4),
+td:nth-child(4){
+display:none !important;
+}
 }
 </style>
 </head>
 
 <body>
+
 <div class="box">
 
 <h2>Sound System</h2>
 
-<button onclick="window.location.href='trash.html'" style="background:#343a40;">
-🗑️ Trash / Recycle Bin
-</button>
-
+<!-- COMMON EDIT / DELETE MODE -->
 <div class="deleteModeBar" id="deleteModeBar">
-<label class="deleteModeLabel">
-<input type="checkbox" id="commonDeleteCheck">
-<span>Common Edit / Delete Mode</span>
-</label>
-<span id="deleteModeStatus">🔒 OFF</span>
+  <label class="deleteModeLabel">
+    <input type="checkbox" id="commonDeleteCheck">
+    <span>Common Edit / Delete Mode</span>
+  </label>
+  <span id="deleteModeStatus">🔒 OFF</span>
 </div>
 
 <div class="dateWrap">
@@ -102,54 +215,50 @@ th:nth-child(4),td:nth-child(4){display:none!important;}
 </thead>
 <tbody id="tbody"></tbody>
 </table>
+
 </div>
 
-<!-- PASSWORD POPUP -->
+<!-- COMMON PASSWORD POPUP -->
 <div class="popup" id="passPopup" style="z-index:2000;">
-<div class="popup-box" style="max-width:380px;text-align:center;">
+<div class="popup-box" style="max-width:380px; text-align:center;">
 <h3>🔐 Security Password</h3>
-<p style="font-size:14px;color:#444;">Edit / Delete चालू करने के लिए पासवर्ड डालें:</p>
+<p style="font-size:14px; color:#444;">Edit / Delete चालू करने के लिए पासवर्ड डालें:</p>
 <input type="password" id="deletePassInput" placeholder="पासवर्ड डालें" autocomplete="off">
-<p id="passErrorMsg" style="color:red;font-size:13px;display:none;margin:5px 0;"></p>
+<p id="passErrorMsg" style="color:red; font-size:13px; display:none; margin:5px 0;"></p>
 <button id="verifyPassBtn" onclick="verifyDeletePassword()" class="blueBtn">Unlock</button>
 <button onclick="closePassPopup()" class="redBtn">Cancel</button>
 </div>
 </div>
 
-<!-- EDIT POPUP -->
 <div class="popup" id="editPopup">
 <div class="popup-box">
+
 <h3>Edit</h3>
+
 <div class="dateWrap">
 <input id="e_date" placeholder="दिनांक" readonly>
 <input id="e_datePicker" class="datePicker" type="date">
 </div>
+
 <input id="e_work" placeholder="काम">
 <input id="e_place" placeholder="कहां जाएगा">
 <input id="e_link" placeholder="Google Drive Link">
+
 <button id="updateBtn" onclick="updateData()">Update</button>
 <button class="redBtn" onclick="closePopup()">Cancel</button>
+
 </div>
 </div>
 
-<!-- PROFESSIONAL DELETE CONFIRM POPUP -->
-<div class="popup" id="deletePopup" style="z-index:2500;">
-<div class="popup-box" style="max-width:360px;text-align:center;">
-<div class="messageIcon">🗑️</div>
-<h3 class="messageTitle">Move to Trash?</h3>
-<p class="messageText">क्या आप इस रिकॉर्ड को Trash में भेजना चाहते हैं?</p>
-<button class="redBtn" id="confirmDeleteBtn" onclick="confirmDelete()">🗑️ Yes, Move to Trash</button>
+<div class="popup" id="deletePopup">
+<div class="popup-box">
+
+<h3>Delete करना है?</h3>
+<p>क्या आप इस data को delete करना चाहते हैं?</p>
+
+<button class="redBtn" onclick="confirmDelete()">🗑️ Delete</button>
 <button class="blueBtn" onclick="closeDeletePopup()">Cancel</button>
-</div>
-</div>
 
-<!-- PROFESSIONAL RESULT POPUP -->
-<div class="popup" id="messagePopup" style="z-index:3000;">
-<div class="popup-box" style="max-width:360px;text-align:center;">
-<div class="messageIcon" id="messageIcon">✅</div>
-<h3 class="messageTitle" id="messageTitle">Success</h3>
-<p class="messageText" id="messageText"></p>
-<button class="blueBtn" onclick="closeMessagePopup()">OK</button>
 </div>
 </div>
 
@@ -160,40 +269,39 @@ db,
 collection,
 addDoc,
 onSnapshot,
+deleteDoc,
 doc,
 updateDoc,
-getDoc,
-writeBatch
+getDoc
 } from "./firebase.js";
+/* SHARED TRASH SYSTEM */
+async function moveRecordToTrash(sourcePage, sourceCollection, sourceId, recordTitle="") {
+    const originalRef = doc(db, sourceCollection, sourceId);
+    const originalSnap = await getDoc(originalRef);
+    if (!originalSnap.exists()) throw new Error("मूल रिकॉर्ड नहीं मिला।");
+    const originalData = originalSnap.data();
+    await addDoc(collection(db, "app_trash"), {
+        sourcePage, sourceCollection, sourceId, recordTitle,
+        data: originalData, deletedAt: Date.now()
+    });
+    await deleteDoc(originalRef);
+}
 
-const colRef=collection(db,"main_list");
+
+
+const colRef = collection(db,"main_list");
 
 let editId=null;
 let deleteId=null;
 let pendingAction=null;
 let isActionUnlocked=false;
 
-const $=id=>document.getElementById(id);
+const $ = (id)=>document.getElementById(id);
 
-/* PROFESSIONAL MESSAGE */
-
-function showMessage(title,message,icon="✅"){
-
-$("messageTitle").textContent=title;
-$("messageText").textContent=message;
-$("messageIcon").textContent=icon;
-$("messagePopup").style.display="flex";
-
-}
-
-window.closeMessagePopup=()=>{
-$("messagePopup").style.display="none";
-};
-
-/* SECURITY */
-
+/* =====================================================
+   COMMON EDIT / DELETE MODE LOGIC
+===================================================== */
 function updateSecurityUI(){
-
 const bar=$("deleteModeBar");
 const status=$("deleteModeStatus");
 const chk=$("commonDeleteCheck");
@@ -209,24 +317,23 @@ status.textContent="🔒 OFF";
 }
 
 document.querySelectorAll(".secActionBtn").forEach(btn=>{
-btn.classList.toggle("actionBtnLocked",!isActionUnlocked);
+if(isActionUnlocked){
+btn.classList.remove("actionBtnLocked");
+}else{
+btn.classList.add("actionBtnLocked");
+}
 });
-
 }
 
 function openPasswordPrompt(actionObj=null){
-
 pendingAction=actionObj;
 $("deletePassInput").value="";
 $("passErrorMsg").style.display="none";
 $("passPopup").style.display="flex";
-
 setTimeout(()=>$("deletePassInput").focus(),100);
-
 }
 
 $("commonDeleteCheck").addEventListener("change",function(){
-
 if(this.checked){
 this.checked=false;
 openPasswordPrompt(null);
@@ -235,15 +342,15 @@ isActionUnlocked=false;
 pendingAction=null;
 updateSecurityUI();
 }
-
 });
 
-$("deletePassInput").addEventListener("keydown",function(e){
-if(e.key==="Enter")verifyDeletePassword();
+$("deletePassInput").addEventListener("keypress",function(e){
+if(e.key==="Enter"){
+verifyDeletePassword();
+}
 });
 
 window.verifyDeletePassword=async function(){
-
 const entered=$("deletePassInput").value.trim();
 const errEl=$("passErrorMsg");
 const btn=$("verifyPassBtn");
@@ -258,25 +365,20 @@ btn.disabled=true;
 btn.textContent="जाँच हो रही है...";
 
 try{
-
 const snap=await getDoc(doc(db,"security","config"));
 const savedPass=snap.exists()?String(snap.data().deletePassword||""):"";
 
 if(!savedPass){
-
 errEl.textContent="अभी कोई Password सेट नहीं है। पहले Dashboard → Password से पासवर्ड सेट करें।";
 errEl.style.display="block";
-
 }else if(entered===savedPass){
-
 isActionUnlocked=true;
 $("passPopup").style.display="none";
 updateSecurityUI();
 
+if(pendingAction){
 const act=pendingAction;
 pendingAction=null;
-
-if(act){
 if(act.type==="delete"){
 deleteId=act.id;
 $("deletePopup").style.display="flex";
@@ -284,22 +386,18 @@ $("deletePopup").style.display="flex";
 editData(act.id);
 }
 }
-
 }else{
 errEl.textContent="❌ गलत पासवर्ड!";
 errEl.style.display="block";
 }
-
 }catch(err){
-console.error("PASSWORD ERROR:",err);
+console.error(err);
 errEl.textContent="त्रुटि हुई: इंटरनेट या Firebase जाँचें।";
 errEl.style.display="block";
-
 }finally{
 btn.disabled=false;
 btn.textContent="Unlock";
 }
-
 };
 
 window.closePassPopup=function(){
@@ -315,20 +413,22 @@ isActionUnlocked=false;
 
 window.addEventListener("pagehide",()=>{
 isActionUnlocked=false;
+updateSecurityUI();
 });
 
-/* DATE */
-
+/* =====================================================
+   EXISTING APP FUNCTIONS
+===================================================== */
 function isoToDDMMYYYY(iso){
-if(!iso)return "";
+if(!iso) return "";
 let p=iso.split("-");
 return p[2]+"-"+p[1]+"-"+p[0];
 }
 
 function ddmmyyyyToISO(dateStr){
-if(!dateStr)return "";
+if(!dateStr) return "";
 let p=dateStr.split("-");
-if(p.length!==3)return "";
+if(p.length!==3) return "";
 return p[2]+"-"+p[1].padStart(2,"0")+"-"+p[0].padStart(2,"0");
 }
 
@@ -342,7 +442,9 @@ $("e_date").value=isoToDDMMYYYY(this.value);
 
 function buttonText(btnId,newText,oldText){
 $(btnId).innerText=newText;
-setTimeout(()=>{$(btnId).innerText=oldText;},1200);
+setTimeout(()=>{
+$(btnId).innerText=oldText;
+},1200);
 }
 
 function clearForm(){
@@ -351,18 +453,20 @@ function clearForm(){
 
 function getSortDate(date){
 let p=(date||"").split("-");
-if(p.length!==3)return 99999999;
+if(p.length!==3) return 99999999;
+
 let dd=p[0].padStart(2,"0");
 let mm=p[1].padStart(2,"0");
 let yy=p[2];
-if(yy.length===2)yy="20"+yy;
+
+if(yy.length===2){
+yy="20"+yy;
+}
+
 return Number(yy+mm+dd);
 }
 
-/* SAVE */
-
 window.saveData=async()=>{
-
 let data={
 date:$("date").value.trim(),
 work:$("work").value.trim(),
@@ -371,30 +475,22 @@ link:$("link").value.trim(),
 time:Date.now()
 };
 
-if(!data.date&&!data.work&&!data.place){
+if(!data.date && !data.work && !data.place){
 buttonText("saveBtn","डाटा डालो","💾 Save");
 return;
 }
 
-try{
 await addDoc(colRef,data);
+
 clearForm();
 buttonText("saveBtn","✅ Saved","💾 Save");
-}catch(err){
-console.error("SAVE ERROR:",err);
-showMessage("Save नहीं हुआ",err.message||"डेटा Save नहीं हो सका।","❌");
 }
-
-};
-
-/* REALTIME FIREBASE DATA */
 
 onSnapshot(colRef,snap=>{
 
 let arr=[];
 
 snap.forEach(d=>{
-
 let x=d.data();
 
 arr.push({
@@ -406,180 +502,76 @@ link:x.link||"",
 time:x.time||0,
 sort:getSortDate(x.date)
 });
-
 });
 
 arr.sort((a,b)=>{
-if(a.sort===b.sort)return a.time-b.time;
+if(a.sort===b.sort){
+return a.time-b.time;
+}
 return a.sort-b.sort;
 });
 
-$("tbody").innerHTML="";
+let html="";
+const lockClass=isActionUnlocked?"":"actionBtnLocked";
 
 arr.forEach(x=>{
-
-const tr=document.createElement("tr");
-
-tr.addEventListener("click",()=>{
-openLink(x.link);
+html+=`
+<tr onclick="openLink('${x.link||""}')">
+<td>${x.date}</td>
+<td>${x.work}</td>
+<td>${x.place}</td>
+<td>
+<button class="actionBtn secActionBtn ${lockClass}" onclick="event.stopPropagation(); editData('${x.id}')">✏️</button>
+<button class="actionBtn secActionBtn ${lockClass}" onclick="event.stopPropagation(); openDeletePopup('${x.id}')">🗑️</button>
+</td>
+</tr>`;
 });
 
-[x.date,x.work,x.place].forEach(value=>{
-const td=document.createElement("td");
-td.textContent=value;
-tr.appendChild(td);
-});
-
-const actionTd=document.createElement("td");
-
-const editBtn=document.createElement("button");
-editBtn.className="actionBtn secActionBtn";
-editBtn.textContent="✏️";
-editBtn.addEventListener("click",e=>{
-e.stopPropagation();
-editData(x.id);
-});
-
-const deleteBtn=document.createElement("button");
-deleteBtn.className="actionBtn secActionBtn";
-deleteBtn.textContent="🗑️";
-deleteBtn.addEventListener("click",e=>{
-e.stopPropagation();
-openDeletePopup(x.id);
-});
-
-actionTd.append(editBtn,deleteBtn);
-tr.appendChild(actionTd);
-$("tbody").appendChild(tr);
+$("tbody").innerHTML=html;
 
 });
 
-updateSecurityUI();
-
-},err=>{
-
-console.error("FIREBASE LIST ERROR:",err);
-$("tbody").innerHTML="<tr><td colspan='4'>डेटा लोड नहीं हुआ। Firebase जाँचें।</td></tr>";
-
-});
-
-/* OPEN DRIVE */
-
-window.openLink=(link)=>{
-
-if(!link)return;
-
-try{
-const url=new URL(link);
-if(url.protocol==="https:"||url.protocol==="http:"){
-window.open(url.href,"_blank","noopener");
+window.openLink=(l)=>{
+if(l) window.open(l,"_blank");
 }
-}catch(err){
-console.error("Invalid link:",err);
-}
-
-};
-
-/* DELETE */
 
 window.openDeletePopup=(id)=>{
-
 if(!isActionUnlocked){
 openPasswordPrompt({type:"delete",id});
 return;
 }
-
 deleteId=id;
 $("deletePopup").style.display="flex";
-
-};
+}
 
 window.closeDeletePopup=()=>{
 deleteId=null;
 $("deletePopup").style.display="none";
-};
-
-/* MOVE RECORD TO TRASH */
+}
 
 window.confirmDelete=async()=>{
-
 if(!isActionUnlocked){
 $("deletePopup").style.display="none";
 openPasswordPrompt({type:"delete",id:deleteId});
 return;
 }
+if(!deleteId) return;
 
-if(!deleteId)return;
-
-const btn=$("confirmDeleteBtn");
-btn.disabled=true;
-btn.textContent="कृपया इंतजार करें...";
-
-try{
-
-const currentId=deleteId;
-const mainRef=doc(db,"main_list",currentId);
-const trashRef=doc(db,"main_list_trash",currentId);
-
-const snap=await getDoc(mainRef);
-
-if(!snap.exists()){
-deleteId=null;
-$("deletePopup").style.display="none";
-showMessage("Record Not Found","यह रिकॉर्ड पहले ही हटाया जा चुका है।","⚠️");
-return;
-}
-
-const batch=writeBatch(db);
-
-batch.set(trashRef,{
-...snap.data(),
-deletedAt:Date.now()
-});
-
-batch.delete(mainRef);
-
-await batch.commit();
+await moveRecordToTrash("sound", "main_list", deleteId);
 
 deleteId=null;
 $("deletePopup").style.display="none";
-
-showMessage(
-"Moved to Trash!",
-"आपका रिकॉर्ड सफलतापूर्वक Trash में भेज दिया गया है।",
-"✅"
-);
-
-}catch(err){
-console.error("TRASH ERROR:",err);
-
-showMessage(
-"Something Went Wrong",
-"रिकॉर्ड Trash में नहीं जा सका। "+(err.code||err.message),
-"❌"
-);
-
-}finally{
-btn.disabled=false;
-btn.textContent="🗑️ Yes, Move to Trash";
 }
-
-};
-
-/* EDIT */
 
 window.editData=async(id)=>{
-
 if(!isActionUnlocked){
 openPasswordPrompt({type:"edit",id});
 return;
 }
 
-try{
+let snap = await getDoc(doc(db,"main_list",id));
 
-let snap=await getDoc(doc(db,"main_list",id));
 if(!snap.exists()){
-showMessage("Record Not Found","यह रिकॉर्ड उपलब्ध नहीं है।","⚠️");
 return;
 }
 
@@ -593,18 +585,9 @@ $("e_link").value=x.link||"";
 
 editId=id;
 $("editPopup").style.display="flex";
-
-}catch(err){
-console.error(err);
-showMessage("Edit Error","डेटा लोड नहीं हुआ। "+(err.code||err.message),"❌");
 }
 
-};
-
-/* UPDATE */
-
 window.updateData=async()=>{
-
 if(!isActionUnlocked){
 $("editPopup").style.display="none";
 openPasswordPrompt({type:"edit",id:editId});
@@ -615,8 +598,6 @@ if(!editId){
 buttonText("updateBtn","पहले Edit चुनो","Update");
 return;
 }
-
-try{
 
 await updateDoc(doc(db,"main_list",editId),{
 date:$("e_date").value.trim(),
@@ -631,18 +612,12 @@ setTimeout(()=>{
 $("editPopup").style.display="none";
 editId=null;
 },500);
-
-}catch(err){
-console.error(err);
-showMessage("Update नहीं हुआ",err.code||err.message,"❌");
 }
-
-};
 
 window.closePopup=()=>{
 $("editPopup").style.display="none";
 editId=null;
-};
+}
 
 window.printData=()=>window.print();
 
@@ -653,14 +628,18 @@ updateSecurityUI();
 <script src="pwa.js"></script>
 
 <script>
+/* AUTO BACK TO ADMIN PASSWORD */
 (function(){
-history.pushState(null,"",location.href);
-window.addEventListener("popstate",function(){
-localStorage.removeItem("login");
-location.replace("index.html");
-});
+  history.pushState(null, "", location.href);
+
+  window.addEventListener("popstate", function(){
+    localStorage.removeItem("login");
+    location.replace("index.html"); 
+  });
 })();
 </script>
 
+
+<a href="trash.html?page=sound" id="sharedTrashButton" style="position:fixed;right:14px;bottom:18px;z-index:9999;background:#343a40;color:#fff;padding:11px 16px;border-radius:30px;text-decoration:none;font-weight:bold;box-shadow:0 3px 12px #0004">🗑️ Trash</a>
 </body>
 </html>
