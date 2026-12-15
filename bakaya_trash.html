@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>बकाया Trash</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#28a745">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+body{font-family:Arial;background:#f1f3f6;padding:10px;margin:0;color:#222}
+.box{max-width:1000px;margin:auto;background:white;padding:15px;border-radius:10px}
+input,select,button{width:100%;padding:10px;margin:5px 0;box-sizing:border-box;font-size:16px}
+button{background:#28a745;color:white;border:0;border-radius:5px;cursor:pointer}
+.topbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.topbar>*{flex:1;min-width:130px}
+.backBtn{background:#007bff}
+.card{background:#f1f2f6;padding:8px 10px;border-radius:12px;margin-top:8px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.top{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.tag{background:#dfe4ea;padding:3px 8px;border-radius:8px;font-size:13px;font-weight:bold}
+.amount{font-size:14px;margin:4px 0 6px;word-break:break-word}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.person{font-size:14px;display:flex;align-items:center;gap:6px}
+.phoneText{font-size:12px;color:#555;margin-top:2px}
+.callBox{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.call{background:#28c34a;color:white;padding:5px 12px;border-radius:16px;font-size:13px;font-weight:bold;text-decoration:none}
+.action{display:flex;gap:4px;margin-top:6px}
+.action button{padding:7px 8px;font-size:12px;margin:0}
+.restoreBtn{background:#007bff}.permanentBtn{background:#dc3545}
+.empty{text-align:center;color:#666;padding:25px 8px}
+.popup{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);justify-content:center;align-items:center;z-index:999}
+.popup-box{background:white;padding:15px;border-radius:10px;width:90%;max-width:400px}
+.redBtn{background:red}.blueBtn{background:#007bff}
+.deleteModeBar{display:flex;align-items:center;justify-content:space-between;background:#fff3cd;border:1px solid #ffeeba;padding:8px 12px;border-radius:8px;margin:8px 0 12px;font-size:14px;font-weight:bold;color:#856404}
+.deleteModeBar.unlocked{background:#f8d7da;border-color:#f5c6cb;color:#721c24}
+.deleteModeLabel{display:flex;align-items:center;gap:8px;cursor:pointer;margin:0}
+.deleteModeLabel input{width:18px;height:18px;margin:0}
+.actionBtnLocked{opacity:.45}
+.status{font-size:13px;color:#555;margin:4px 0}
+@media print{input,select,button,.action,.popup,.deleteModeBar,.topbar{display:none!important}body{background:white;padding:0}.box{max-width:100%;padding:10px;box-shadow:none}.card{box-shadow:none;border:1px solid #ddd;page-break-inside:avoid}h2{text-align:center}}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🗑️ बकाया Trash</h2>
+<div class="topbar">
+<button class="backBtn" onclick="location.href='index.html'">⬅️ वापस</button>
+<button onclick="window.print()">🖨️ Print</button>
+</div>
+<div class="deleteModeBar" id="deleteModeBar">
+<label class="deleteModeLabel"><input type="checkbox" id="commonDeleteCheck"><span>Common Restore / Permanent Delete Mode</span></label>
+<span id="deleteModeStatus">🔒 OFF</span>
+</div>
+<select id="personFilter"><option value="">सभी नाम</option></select>
+<div class="status" id="countText">Trash डेटा लोड हो रहा है...</div>
+<div id="list"></div>
+</div>
+<div class="popup" id="passPopup">
+<div class="popup-box" style="text-align:center">
+<h3>🔐 Security Password</h3>
+<p style="font-size:14px;color:#444">Restore / Permanent Delete चालू करने के लिए पासवर्ड डालें:</p>
+<input type="password" id="deletePassInput" placeholder="पासवर्ड डालें" autocomplete="off">
+<p id="passErrorMsg" style="color:red;font-size:13px;display:none"></p>
+<button id="verifyPassBtn" class="blueBtn" onclick="verifyDeletePassword()">Unlock</button>
+<button class="redBtn" onclick="closePassPopup()">Cancel</button>
+</div></div>
+<div class="popup" id="confirmPopup">
+<div class="popup-box" style="text-align:center">
+<h3 id="confirmTitle">पुष्टि करें</h3><p id="confirmText"></p>
+<button class="redBtn" onclick="runConfirmedAction()">हाँ, आगे बढ़ें</button>
+<button class="blueBtn" onclick="closeConfirmPopup()">Cancel</button>
+</div></div>
+<script type="module">
+import {db,collection,onSnapshot,doc,getDoc,writeBatch} from './firebase.js';
+const $=id=>document.getElementById(id);
+let records=[],isActionUnlocked=false,pendingAction=null,confirmAction=null,unsubscribe=null;
+const trashRef=collection(db,'app_trash');
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function phone(v){return String(v||'').replace(/\s+/g,'').trim();}
+function updateSecurityUI(){
+ $('commonDeleteCheck').checked=isActionUnlocked;
+ $('deleteModeBar').classList.toggle('unlocked',isActionUnlocked);
+ $('deleteModeStatus').textContent=isActionUnlocked?'🔓 ON':'🔒 OFF';
+ document.querySelectorAll('.secActionBtn').forEach(b=>b.classList.toggle('actionBtnLocked',!isActionUnlocked));
+}
+function askPassword(action){pendingAction=action;$('deletePassInput').value='';$('passErrorMsg').style.display='none';$('passPopup').style.display='flex';setTimeout(()=>$('deletePassInput').focus(),100);}
+$('commonDeleteCheck').addEventListener('change',function(){if(this.checked){this.checked=false;askPassword(null)}else{isActionUnlocked=false;pendingAction=null;updateSecurityUI()}});
+$('deletePassInput').addEventListener('keydown',e=>{if(e.key==='Enter')verifyDeletePassword()});
+window.verifyDeletePassword=async()=>{
+ const entered=$('deletePassInput').value.trim(),err=$('passErrorMsg'),btn=$('verifyPassBtn');
+ if(!entered){err.textContent='कृपया पासवर्ड डालें।';err.style.display='block';return}
+ btn.disabled=true;btn.textContent='जाँच हो रही है...';
+ try{const s=await getDoc(doc(db,'security','config'));const saved=s.exists()?String(s.data().deletePassword||''):'';
+ if(!saved){err.textContent='अभी कोई Password सेट नहीं है। पहले Dashboard → Password से पासवर्ड सेट करें।';err.style.display='block'}
+ else if(entered===saved){isActionUnlocked=true;$('passPopup').style.display='none';updateSecurityUI();if(pendingAction){const a=pendingAction;pendingAction=null;openConfirm(a)}}
+ else{err.textContent='❌ गलत पासवर्ड!';err.style.display='block'}
+ }catch(e){console.error(e);err.textContent='त्रुटि हुई: इंटरनेट या Firebase जाँचें।';err.style.display='block'}finally{btn.disabled=false;btn.textContent='Unlock'}
+};
+window.closePassPopup=()=>{$('passPopup').style.display='none';pendingAction=null;isActionUnlocked=false;updateSecurityUI()};
+window.addEventListener('beforeunload',()=>{isActionUnlocked=false});
+function openConfirm(a){confirmAction=a;$('confirmTitle').textContent=a.type==='restore'?'Restore करना है?':'Permanent Delete करना है?';$('confirmText').textContent=a.type==='restore'?'यह रिकॉर्ड वापस बकाया लिस्ट में चला जाएगा।':'यह रिकॉर्ड Trash से हमेशा के लिए मिट जाएगा। इसे वापस नहीं लाया जा सकेगा।';$('confirmPopup').style.display='flex'}
+window.closeConfirmPopup=()=>{$('confirmPopup').style.display='none';confirmAction=null};
+window.runConfirmedAction=async()=>{
+ if(!isActionUnlocked){closeConfirmPopup();askPassword(confirmAction);return}
+ const a=confirmAction;if(!a)return;
+ const item=records.find(x=>x.id===a.id);if(!item){closeConfirmPopup();return}
+ try{
+  const batch=writeBatch(db),trashDoc=doc(db,'app_trash',a.id);
+  if(a.type==='restore'){
+   const sourceCollection=item.sourceCollection||'bakaya';
+   const sourceId=item.sourceId||a.id;
+   batch.set(doc(db,sourceCollection,sourceId),item.data||{});
+  }
+  batch.delete(trashDoc);await batch.commit();closeConfirmPopup();
+ }catch(e){console.error(e);alert('काम पूरा नहीं हुआ। इंटरनेट/Firebase जाँचें।')}
+};
+function fillFilter(){
+ const current=$('personFilter').value;const names=[...new Set(records.map(x=>String((x.data||{}).name||x.recordTitle||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'hi'));
+ $('personFilter').innerHTML='<option value="">सभी नाम</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+ if(names.includes(current))$('personFilter').value=current;
+}
+function render(){
+ const selected=$('personFilter').value;
+ const filtered=records.filter(x=>{const n=String((x.data||{}).name||x.recordTitle||'').trim();return !selected||n===selected});
+ $('countText').textContent=`कुल ${filtered.length} रिकॉर्ड${selected?' — '+selected:''}`;
+ if(!filtered.length){$('list').innerHTML='<div class="empty">इस नाम का कोई Trash डेटा नहीं है।</div>';return}
+ $('list').innerHTML=filtered.map(x=>{
+  const d=x.data||{},p1=d.phone1||d.phone||'',p2=d.phone2||'';
+  const calls=[p1,p2].filter(Boolean).map(p=>`<a class="call" href="tel:${esc(phone(p))}">📞 Call</a>`).join('');
+  const when=x.deletedAt?new Date(x.deletedAt).toLocaleString('hi-IN'):'-';
+  return `<div class="card"><div class="top"><span class="tag">${esc(d.date||'-')}</span><span class="tag">${esc(d.work||'-')}</span><span class="tag">${esc(d.place||'-')}</span></div><div class="amount">${esc(d.amount||'-')}</div><div class="row"><div class="person"><span>👤</span><div><div>${esc(d.name||x.recordTitle||'-')}</div><div class="phoneText">${esc(p1||'-')}</div>${p2?`<div class="phoneText">${esc(p2)}</div>`:''}</div></div><div class="callBox">${calls}</div></div><div class="status">🕒 डिलीट: ${esc(when)}</div><div class="action"><button class="secActionBtn restoreBtn ${isActionUnlocked?'':'actionBtnLocked'}" onclick="requestAction('restore','${esc(x.id)}')">♻️ Restore</button><button class="secActionBtn permanentBtn ${isActionUnlocked?'':'actionBtnLocked'}" onclick="requestAction('permanent','${esc(x.id)}')">🗑️ Permanent Delete</button></div></div>`;
+ }).join('');
+}
+window.requestAction=(type,id)=>{const a={type:type==='restore'?'restore':'permanent',id};if(!isActionUnlocked){askPassword(a);return}openConfirm(a)};
+$('personFilter').addEventListener('change',render);
+onSnapshot(trashRef,snap=>{records=[];snap.forEach(d=>{const x=d.data();if(x.sourceCollection==='bakaya'||(!x.sourceCollection&&x.data&&('amount'in x.data||'phone1'in x.data||'phone'in x.data)))records.push({id:d.id,...x})});fillFilter();render()},err=>{console.error(err);$('countText').textContent='Trash डेटा लोड नहीं हुआ। Firebase/Internet जाँचें।'});
+updateSecurityUI();
+</script>
+<script src="pwa.js"></script>
+</body></html>
