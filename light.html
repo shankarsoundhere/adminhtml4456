@@ -363,6 +363,65 @@ id="noteBody"
 
 
 
+<!-- SHARED TRASH BUTTON (MAIN PAGE) -->
+<a href="trash.html?page=light" id="sharedTrashButton" aria-label="Open Trash">🗑️ Trash</a>
+<style>
+#sharedTrashButton{
+  position:fixed; right:14px; bottom:18px; z-index:9999;
+  background:#343a40; color:#fff; padding:11px 16px;
+  border-radius:30px; text-decoration:none; font-weight:bold;
+  box-shadow:0 3px 12px #0004; width:auto; margin:0;
+  touch-action:none; user-select:none; -webkit-user-select:none;
+}
+</style>
+<script>
+/* Draggable Trash button - one instance only */
+(function(){
+  const btn = document.getElementById("sharedTrashButton");
+  if (!btn) return;
+  const storageKey = "trashButtonPosition_light";
+  let dragging=false, moved=false, suppressClick=false;
+  let startX=0, startY=0, startLeft=0, startTop=0;
+  const clamp=(v,min,max)=>Math.max(min,Math.min(v,max));
+  function place(left,top,save){
+    const x=clamp(left,0,Math.max(0,innerWidth-btn.offsetWidth));
+    const y=clamp(top,0,Math.max(0,innerHeight-btn.offsetHeight));
+    btn.style.left=x+"px"; btn.style.top=y+"px";
+    btn.style.right="auto"; btn.style.bottom="auto";
+    if(save){ try{localStorage.setItem(storageKey,JSON.stringify({left:x,top:y}));}catch(e){} }
+  }
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem(storageKey)||"null");}catch(e){}
+  requestAnimationFrame(()=>{
+    if(saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) place(saved.left,saved.top,false);
+    else place(innerWidth-btn.offsetWidth-14,innerHeight-btn.offsetHeight-18,false);
+  });
+  btn.addEventListener("pointerdown",e=>{
+    if(e.button!==undefined && e.button!==0)return;
+    dragging=true; moved=false;
+    const r=btn.getBoundingClientRect();
+    startX=e.clientX; startY=e.clientY; startLeft=r.left; startTop=r.top;
+    try{btn.setPointerCapture(e.pointerId);}catch(err){}
+  });
+  btn.addEventListener("pointermove",e=>{
+    if(!dragging)return;
+    const dx=e.clientX-startX, dy=e.clientY-startY;
+    if(Math.abs(dx)>4 || Math.abs(dy)>4)moved=true;
+    if(moved){e.preventDefault();place(startLeft+dx,startTop+dy,false);}
+  });
+  function stop(e){
+    if(!dragging)return;
+    dragging=false;
+    if(moved){const r=btn.getBoundingClientRect();place(r.left,r.top,true);suppressClick=true;setTimeout(()=>suppressClick=false,450);}
+  }
+  btn.addEventListener("pointerup",stop);
+  btn.addEventListener("pointercancel",stop);
+  btn.addEventListener("lostpointercapture",stop);
+  btn.addEventListener("click",e=>{if(suppressClick){e.preventDefault();e.stopPropagation();}},true);
+  window.addEventListener("resize",()=>{const r=btn.getBoundingClientRect();place(r.left,r.top,true);});
+})();
+</script>
+
 <!-- ==================================================
      COMMON PASSWORD MODAL
 ================================================== -->
@@ -591,20 +650,49 @@ getDoc,
 updateDoc
 
 } from "./firebase.js";
-/* SHARED TRASH SYSTEM */
-async function moveRecordToTrash(sourcePage, sourceCollection, sourceId, recordTitle="") {
+/* SHARED TRASH SYSTEM
+   Main record: atomic copy to app_trash + delete original.
+   Note only: preserve main fields and move just the note to app_trash.
+*/
+async function moveRecordToTrash(sourcePage, sourceCollection, sourceId, recordTitle="", mode="all") {
     const originalRef = doc(db, sourceCollection, sourceId);
     const originalSnap = await getDoc(originalRef);
     if (!originalSnap.exists()) throw new Error("मूल रिकॉर्ड नहीं मिला।");
+
     const originalData = originalSnap.data();
-    await addDoc(collection(db, "app_trash"), {
-        sourcePage, sourceCollection, sourceId, recordTitle,
-        data: originalData, deletedAt: Date.now()
-    });
-    await deleteDoc(originalRef);
+    const trashRef = doc(collection(db, "app_trash"));
+    const batch = writeBatch(db);
+
+    if (mode === "note") {
+        const noteText = String(originalData.note || "").trim();
+        if (!noteText) throw new Error("इस रिकॉर्ड में कोई नोट नहीं है।");
+        batch.set(trashRef, {
+            sourcePage,
+            sourceCollection,
+            sourceId,
+            recordTitle: recordTitle || noteText,
+            data: originalData,
+            restoreMode: "merge",
+            itemType: "note",
+            deletedAt: Date.now()
+        });
+        batch.update(originalRef, { note: deleteField() });
+    } else {
+        batch.set(trashRef, {
+            sourcePage,
+            sourceCollection,
+            sourceId,
+            recordTitle,
+            data: originalData,
+            restoreMode: "replace",
+            itemType: "record",
+            deletedAt: Date.now()
+        });
+        batch.delete(originalRef);
+    }
+
+    await batch.commit();
 }
-
-
 
 
 
@@ -615,6 +703,7 @@ async function moveRecordToTrash(sourcePage, sourceCollection, sourceId, recordT
 let editId = null;
 
 let deleteId = null;
+let deleteType = "all";
 
 let pendingAction = null;
 
@@ -715,8 +804,9 @@ window.verifyDeletePassword = async function(){
             if(pendingAction){
                 const act = pendingAction;
                 pendingAction = null;
-                if(act.type === "delete"){
+                if(act.type === "delete" || act.type === "deleteNote"){
                     deleteId = act.id;
+                    deleteType = act.type === "deleteNote" ? "note" : "all";
                     $("deleteModal").style.display = "block";
                 } else if(act.type === "editMain"){
                     openMainEdit(act.id);
@@ -1474,7 +1564,7 @@ function(){
 
                     <button
                     class="btn secActionBtn ${lockClass}"
-                    onclick="openDeleteModal('${x.id}')"
+                    onclick="openDeleteModal('${x.id}', 'all')"
                     >
                     🗑️ Delete
                     </button>
@@ -1518,7 +1608,7 @@ function(){
 
                     <button
                     class="btn secActionBtn ${lockClass}"
-                    onclick="openDeleteModal('${n.id}')"
+                    onclick="openDeleteModal('${n.id}', 'note')"
                     >
                     🗑️ Delete
                     </button>
@@ -1545,15 +1635,15 @@ function(){
 ===================================================== */
 
 window.openDeleteModal =
-function(id){
+function(id, type="all"){
 
     if(!isActionUnlocked){
-        openPasswordPrompt({ type: "delete", id });
+        openPasswordPrompt({ type: type === "note" ? "deleteNote" : "delete", id });
         return;
     }
 
-    deleteId =
-        id;
+    deleteId = id;
+    deleteType = type;
 
 
     $("deleteModal").style.display =
@@ -1566,12 +1656,10 @@ function(id){
 window.closeDeleteModal =
 function(){
 
-    deleteId =
-        null;
+    deleteId = null;
+    deleteType = "all";
 
-
-    $("deleteModal").style.display =
-        "none";
+    $("deleteModal").style.display = "none";
 
 };
 
@@ -1584,39 +1672,34 @@ function(){
 window.confirmDelete =
 async function(){
 
-
     if(!isActionUnlocked){
         $("deleteModal").style.display = "none";
-        openPasswordPrompt({ type: "delete", id: deleteId });
+        openPasswordPrompt({ type: deleteType === "note" ? "deleteNote" : "delete", id: deleteId });
         return;
     }
 
-    if(!deleteId)
-        return;
+    if(!deleteId) return;
 
+    const idToDelete = deleteId;
+    const modeToDelete = deleteType;
+    const collectionToDelete = colName();
 
     try{
+        await moveRecordToTrash(
+            "light",
+            collectionToDelete,
+            idToDelete,
+            modeToDelete === "note" ? "Light Mistri Note" : "Light Mistri Record",
+            modeToDelete
+        );
 
-
-        await moveRecordToTrash("light", colName(), deleteId);
-
-
-        deleteId =
-            null;
-
-
-        $("deleteModal").style.display =
-            "none";
-
-
+        deleteId = null;
+        deleteType = "all";
+        $("deleteModal").style.display = "none";
+    } catch(error){
+        console.error("Trash move failed:", error);
+        alert("डेटा Trash में नहीं जा सका। कृपया इंटरनेट/Firebase जाँचें और दोबारा कोशिश करें।");
     }
-
-    catch(error){
-
-        console.error(error);
-
-    }
-
 };
 
 
@@ -2184,184 +2267,6 @@ function(){
 
 
     
-<a href="trash.html?page=light" id="sharedTrashButton" style="position:fixed;right:14px;bottom:18px;z-index:9999;background:#343a40;color:#fff;padding:11px 16px;border-radius:30px;text-decoration:none;font-weight:bold;box-shadow:0 3px 12px #0004">🗑️ Trash</a>
-
-<script>
-/* DRAGGABLE TRASH BUTTON - light.html */
-(function(){
-  const btn = document.getElementById("sharedTrashButton");
-  if (!btn) return;
-
-  const storageKey = "trashButtonPosition_light";
-  let dragging = false;
-  let moved = false;
-  let startX = 0, startY = 0;
-  let startLeft = 0, startTop = 0;
-  let suppressClick = false;
-
-  btn.style.position = "fixed";
-  btn.style.right = "auto";
-  btn.style.bottom = "auto";
-  btn.style.zIndex = "99999";
-  btn.style.touchAction = "none";
-  btn.style.userSelect = "none";
-  btn.style.webkitUserSelect = "none";
-  btn.style.cursor = "grab";
-
-  function clamp(value, min, max) { return Math.max(min, Math.min(value, max)); }
-  function place(left, top, save) {
-    const maxLeft = Math.max(0, window.innerWidth - btn.offsetWidth);
-    const maxTop = Math.max(0, window.innerHeight - btn.offsetHeight);
-    const x = clamp(left, 0, maxLeft);
-    const y = clamp(top, 0, maxTop);
-    btn.style.left = x + "px";
-    btn.style.top = y + "px";
-    if (save) localStorage.setItem(storageKey, JSON.stringify({left:x, top:y}));
-  }
-
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch(e) {}
-  if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
-    place(saved.left, saved.top, false);
-  } else {
-    // Default position: bottom-right, matching the previous button placement.
-    requestAnimationFrame(() => place(window.innerWidth - btn.offsetWidth - 14, window.innerHeight - btn.offsetHeight - 18, false));
-  }
-
-  btn.addEventListener("pointerdown", function(e) {
-    if (e.button !== undefined && e.button !== 0) return;
-    dragging = true; moved = false;
-    const rect = btn.getBoundingClientRect();
-    startX = e.clientX; startY = e.clientY;
-    startLeft = rect.left; startTop = rect.top;
-    btn.style.cursor = "grabbing";
-    try { btn.setPointerCapture(e.pointerId); } catch(err) {}
-  });
-
-  btn.addEventListener("pointermove", function(e) {
-    if (!dragging) return;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-    if (moved) {
-      e.preventDefault();
-      place(startLeft + dx, startTop + dy, false);
-    }
-  });
-
-  function stopDrag() {
-    if (!dragging) return;
-    dragging = false;
-    btn.style.cursor = "grab";
-    if (moved) {
-      const rect = btn.getBoundingClientRect();
-      place(rect.left, rect.top, true);
-      suppressClick = true;
-      setTimeout(() => { suppressClick = false; }, 500);
-    }
-  }
-  btn.addEventListener("pointerup", stopDrag);
-  btn.addEventListener("pointercancel", stopDrag);
-  btn.addEventListener("lostpointercapture", stopDrag);
-  btn.addEventListener("click", function(e) {
-    if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
-  }, true);
-
-  window.addEventListener("resize", function() {
-    const rect = btn.getBoundingClientRect();
-    place(rect.left, rect.top, true);
-  });
-})();
-</script>
-
-
-<script>
-/* DRAGGABLE TRASH BUTTON - light.html */
-(function(){
-  const btn = document.getElementById("sharedTrashButton");
-  if (!btn) return;
-
-  const storageKey = "trashButtonPosition_light";
-  let dragging = false;
-  let moved = false;
-  let startX = 0, startY = 0;
-  let startLeft = 0, startTop = 0;
-  let suppressClick = false;
-
-  btn.style.position = "fixed";
-  btn.style.right = "auto";
-  btn.style.bottom = "auto";
-  btn.style.zIndex = "99999";
-  btn.style.touchAction = "none";
-  btn.style.userSelect = "none";
-  btn.style.webkitUserSelect = "none";
-  btn.style.cursor = "grab";
-
-  function clamp(value, min, max) { return Math.max(min, Math.min(value, max)); }
-  function place(left, top, save) {
-    const maxLeft = Math.max(0, window.innerWidth - btn.offsetWidth);
-    const maxTop = Math.max(0, window.innerHeight - btn.offsetHeight);
-    const x = clamp(left, 0, maxLeft);
-    const y = clamp(top, 0, maxTop);
-    btn.style.left = x + "px";
-    btn.style.top = y + "px";
-    if (save) localStorage.setItem(storageKey, JSON.stringify({left:x, top:y}));
-  }
-
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch(e) {}
-  if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
-    place(saved.left, saved.top, false);
-  } else {
-    // Default position: bottom-right, matching the previous button placement.
-    requestAnimationFrame(() => place(window.innerWidth - btn.offsetWidth - 14, window.innerHeight - btn.offsetHeight - 18, false));
-  }
-
-  btn.addEventListener("pointerdown", function(e) {
-    if (e.button !== undefined && e.button !== 0) return;
-    dragging = true; moved = false;
-    const rect = btn.getBoundingClientRect();
-    startX = e.clientX; startY = e.clientY;
-    startLeft = rect.left; startTop = rect.top;
-    btn.style.cursor = "grabbing";
-    try { btn.setPointerCapture(e.pointerId); } catch(err) {}
-  });
-
-  btn.addEventListener("pointermove", function(e) {
-    if (!dragging) return;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-    if (moved) {
-      e.preventDefault();
-      place(startLeft + dx, startTop + dy, false);
-    }
-  });
-
-  function stopDrag() {
-    if (!dragging) return;
-    dragging = false;
-    btn.style.cursor = "grab";
-    if (moved) {
-      const rect = btn.getBoundingClientRect();
-      place(rect.left, rect.top, true);
-      suppressClick = true;
-      setTimeout(() => { suppressClick = false; }, 500);
-    }
-  }
-  btn.addEventListener("pointerup", stopDrag);
-  btn.addEventListener("pointercancel", stopDrag);
-  btn.addEventListener("lostpointercapture", stopDrag);
-  btn.addEventListener("click", function(e) {
-    if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
-  }, true);
-
-  window.addEventListener("resize", function() {
-    const rect = btn.getBoundingClientRect();
-    place(rect.left, rect.top, true);
-  });
-})();
-</script>
 
 </body>
 
