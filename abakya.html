@@ -212,6 +212,28 @@
         .redBtn {
             background: #d63031;
         }
+
+        /* MOVABLE TRASH BUTTON */
+        #floatingTrashBtn{
+            position:fixed;
+            left:auto;
+            top:auto;
+            right:18px;
+            bottom:22px;
+            z-index:5000;
+            width:auto;
+            min-width:90px;
+            padding:12px 16px;
+            border-radius:30px;
+            background:#d63031;
+            color:#fff;
+            box-shadow:0 4px 14px rgba(0,0,0,.25);
+            touch-action:none;
+            user-select:none;
+            cursor:grab;
+        }
+        #floatingTrashBtn:active{cursor:grabbing;}
+        @media print{#floatingTrashBtn{display:none!important;}}
     </style>
 </head>
 
@@ -245,6 +267,9 @@
         </div>
 
         <div id="list"></div>
+
+        <!-- MOVABLE TRASH BUTTON -->
+        <button id="floatingTrashBtn" type="button" aria-label="Trash खोलें">🗑️ Trash</button>
 
     </div>
 
@@ -284,7 +309,8 @@
             doc,
             getDoc,
             updateDoc,
-            deleteDoc
+            deleteDoc,
+            writeBatch
         } from "./firebase.js";
 
         const colRef = collection(db, "tdm");
@@ -689,8 +715,35 @@
             }
             if (!deleteId) return;
 
-            await deleteDoc(doc(db, "tdm", deleteId));
-            closeDeleteModal();
+            try {
+                const originalRef = doc(db, "tdm", deleteId);
+                const snap = await getDoc(originalRef);
+
+                if (!snap.exists()) {
+                    alert("रिकॉर्ड नहीं मिला।");
+                    closeDeleteModal();
+                    return;
+                }
+
+                const batch = writeBatch(db);
+                const trashRef = doc(collection(db, "app_trash"));
+
+                batch.set(trashRef, {
+                    sourcePage: "diary-hisab",
+                    sourceCollection: "tdm",
+                    sourceId: deleteId,
+                    recordTitle: snap.data().name || "",
+                    data: snap.data(),
+                    deletedAt: Date.now()
+                });
+
+                batch.delete(originalRef);
+                await batch.commit();
+                closeDeleteModal();
+            } catch (err) {
+                console.error(err);
+                alert("डेटा Trash में नहीं जा सका। इंटरनेट/Firebase जाँचें।");
+            }
         };
 
         window.deleteData = function(id) {
@@ -700,6 +753,80 @@
             }
             openDeleteModal(id);
         }
+
+        /* MOVABLE TRASH BUTTON: position is remembered on this device */
+        (function setupMovableTrashButton(){
+            const btn = $("floatingTrashBtn");
+            const STORAGE_KEY = "diaryTrashButtonPosition";
+            let dragging = false, moved = false;
+            let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+                if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+                    btn.style.left = saved.left + "px";
+                    btn.style.top = saved.top + "px";
+                    btn.style.right = "auto";
+                    btn.style.bottom = "auto";
+                }
+            } catch(e) {}
+
+            btn.addEventListener("pointerdown", function(e){
+                dragging = true;
+                moved = false;
+                const rect = btn.getBoundingClientRect();
+                startX = e.clientX;
+                startY = e.clientY;
+                startLeft = rect.left;
+                startTop = rect.top;
+                btn.setPointerCapture(e.pointerId);
+                e.preventDefault();
+            });
+
+            btn.addEventListener("pointermove", function(e){
+                if (!dragging) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+                if (!moved) return;
+                const maxLeft = window.innerWidth - btn.offsetWidth;
+                const maxTop = window.innerHeight - btn.offsetHeight;
+                const left = Math.max(0, Math.min(maxLeft, startLeft + dx));
+                const top = Math.max(0, Math.min(maxTop, startTop + dy));
+                btn.style.left = left + "px";
+                btn.style.top = top + "px";
+                btn.style.right = "auto";
+                btn.style.bottom = "auto";
+            });
+
+            function finishDrag(){
+                if (!dragging) return;
+                dragging = false;
+                if (moved) {
+                    const rect = btn.getBoundingClientRect();
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        left: Math.round(rect.left), top: Math.round(rect.top)
+                    }));
+                    setTimeout(()=>{ moved = false; }, 80);
+                }
+            }
+            btn.addEventListener("pointerup", finishDrag);
+            btn.addEventListener("pointercancel", finishDrag);
+            btn.addEventListener("click", function(e){
+                if (moved) { e.preventDefault(); e.stopPropagation(); return; }
+                location.href = "abakya_trash.html";
+            });
+            window.addEventListener("resize", function(){
+                const rect = btn.getBoundingClientRect();
+                const left = Math.max(0, Math.min(window.innerWidth-btn.offsetWidth, rect.left));
+                const top = Math.max(0, Math.min(window.innerHeight-btn.offsetHeight, rect.top));
+                btn.style.left = left+"px";
+                btn.style.top = top+"px";
+                btn.style.right = "auto";
+                btn.style.bottom = "auto";
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({left,top}));
+            });
+        })();
 
         updateSecurityUI();
 
