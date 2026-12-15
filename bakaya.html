@@ -133,6 +133,7 @@ h2{text-align:center;margin:0 0 10px 0;}
 
 <button id="saveBtn" onclick="saveData()">💾 Save</button>
 <button onclick="printData()">🖨️ Print</button>
+<button onclick="location.href='bakaya_trash.html'">🗑️ Trash</button>
 
 <div id="list"></div>
 
@@ -193,7 +194,8 @@ onSnapshot,
 deleteDoc,
 doc,
 updateDoc,
-getDoc
+getDoc,
+writeBatch
 } from "./firebase.js";
 
 const colRef = collection(db,"bakaya");
@@ -503,9 +505,40 @@ return;
 }
 if(!deleteId) return;
 
-await deleteDoc(doc(db,"bakaya",deleteId));
-deleteId=null;
-$("deletePopup").style.display="none";
+const currentId=deleteId;
+try{
+  // मूल रिकॉर्ड को पढ़कर Trash में कॉपी करें और उसी batch में पुराना रिकॉर्ड हटाएँ।
+  const originalRef=doc(db,"bakaya",currentId);
+  const snap=await getDoc(originalRef);
+
+  if(!snap.exists()){
+    alert("यह रिकॉर्ड पहले से मौजूद नहीं है।");
+    deleteId=null;
+    $("deletePopup").style.display="none";
+    return;
+  }
+
+  const batch=writeBatch(db);
+  const trashRef=doc(collection(db,"app_trash"));
+  const recordData=snap.data();
+
+  batch.set(trashRef,{
+    sourcePage:"bakaya",
+    sourceCollection:"bakaya",
+    sourceId:currentId,
+    recordTitle:recordData.name||"",
+    data:recordData,
+    deletedAt:Date.now()
+  });
+  batch.delete(originalRef);
+
+  await batch.commit();
+  deleteId=null;
+  $("deletePopup").style.display="none";
+}catch(error){
+  console.error("Bakaya Trash move error:",error);
+  alert("डेटा Trash में नहीं जा सका। इंटरनेट और Firebase Rules जाँचें।");
+}
 }
 
 window.editData=async(id)=>{
