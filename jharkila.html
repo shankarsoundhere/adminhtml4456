@@ -555,24 +555,29 @@ async function getOrCreateWorkerId(name){
  const matches=workers.filter(w=>w.active!==false && normalizeName(w.name)===key);
  if(matches.length===1)return matches[0].id;
  if(matches.length>1){
-   matches.sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
-   return matches[0].id;
+   throw new Error("इस नाम के एक से अधिक चालू मजदूर हैं। कृपया मजदूर का अलग नाम लिखें या पुराने खाते को बंद करें।");
  }
+ // बंद/पुराने मजदूर का ID दोबारा इस्तेमाल नहीं होगा; नया नाम नया Firestore ID पाएगा।
+ const createdAt=Date.now();
  const ref=await addDoc(collection(db,"jharkila_workers"),{
-   name:clean,aliases:[],active:true,hidden:false,createdAt:Date.now()
+   name:clean,aliases:[],active:true,hidden:false,createdAt
  });
- workers.push({id:ref.id,name:clean,aliases:[],active:true,hidden:false,createdAt:Date.now()});
+ workers.push({id:ref.id,name:clean,aliases:[],active:true,hidden:false,createdAt});
  return ref.id;
 }
 
 window.addWorker=async()=>{
  const name=$("newWorkerName").value.trim();
  if(!name){showToast("मजदूर का नाम लिखें");return;}
+ if(workers.some(w=>w.active!==false && normalizeName(w.name)===normalizeName(name))){
+   showToast("यह नाम पहले से चालू है। उसी मजदूर का हिसाब खोलें।");return;
+ }
  try{
+   const createdAt=Date.now();
    const ref=await addDoc(collection(db,"jharkila_workers"),{
-     name,aliases:[],active:true,hidden:false,createdAt:Date.now()
+     name,aliases:[],active:true,hidden:false,createdAt
    });
-   workers.push({id:ref.id,name,aliases:[],active:true,hidden:false,createdAt:Date.now()});
+   workers.push({id:ref.id,name,aliases:[],active:true,hidden:false,createdAt});
    $("newWorkerName").value="";
    showToast("नया मजदूर जोड़ दिया गया ✓");
    renderWorkers();
@@ -713,7 +718,7 @@ function renderWorkers(){
  <div class="worker ${w.hidden||w.active===false?"hiddenWorker":""}">
   <div class="workerName">${safe(w.name)} ${w.active===false?'<span class="muted">(बंद)</span>':w.hidden?'<span class="muted">(Hidden)</span>':""}<div class="muted">ID: ${safe(w.id)}</div></div>
   <button ${w.active===false?'disabled':''} onclick="openAccount('${w.id}')">📒 हिसाब</button>
-  <button class="smallBtn ${w.active===false?'blueBtn':'redBtn'}" onclick="toggleWorkerVisibility('${w.id}')">${w.active===false?'फिर चालू करें':'मजदूर बंद करें'}</button>
+  <button class="smallBtn ${w.active===false?'blueBtn':'redBtn'}" onclick="toggleWorkerVisibility('${w.id}')">${w.active===false?'फिर चालू करें':'पुराना खाता बंद करें'}</button>
  </div>`).join("");
 }
 
@@ -723,7 +728,7 @@ window.toggleWorkerVisibility=async id=>{
  const next=w.active===false;
  try{
   await updateDoc(doc(db,"jharkila_workers",id),{active:next,hidden:false});
-  showToast(next?"मजदूर फिर चालू कर दिया गया।":"मजदूर बंद कर दिया गया। पुराना हिसाब सुरक्षित है।");
+  showToast(next?"मजदूर फिर चालू कर दिया गया।":"मजदूर का पुराना खाता बंद कर दिया गया। पुराना हिसाब सुरक्षित है।");
  }catch(e){showToast("बदलाव नहीं हुआ: "+e.message);}
 };
 
