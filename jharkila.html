@@ -20,7 +20,7 @@ button{background:#28a745;color:white;border:0;border-radius:5px;cursor:pointer}
 .grayBtn{background:#6c757d}
 .smallBtn{width:auto;padding:6px 9px;font-size:12px;margin:2px}
 .dateWrap{position:relative}
-.datePicker{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:0;opacity:0.01;z-index:5;cursor:pointer;pointer-events:auto}
+.datePicker{position:absolute;top:4px;left:0;height:38px;opacity:0;z-index:2}
 .tableWrap{width:100%;overflow-x:auto;margin-top:10px}
 table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-size:12px}
 td,th{border:1px solid #222;padding:5px 3px;word-break:break-word}
@@ -165,7 +165,8 @@ th:last-child,td:last-child{display:none}
 </div>
 
 <div class="dateWrap">
-<input id="date" type="date" aria-label="दिनांक चुनें">
+<input id="date" placeholder="दिनांक" readonly>
+<input id="datePicker" class="datePicker" type="date">
 </div>
 
 <input id="n1" placeholder="नाम 1">
@@ -227,7 +228,8 @@ th:last-child,td:last-child{display:none}
 <div class="popup-box">
 <h3>डेटा Edit करें</h3>
 <div class="dateWrap">
-<input id="e_date" type="date" aria-label="दिनांक चुनें">
+<input id="e_date" placeholder="दिनांक" readonly>
+<input id="e_datePicker" class="datePicker" type="date">
 </div>
 <input id="e1" placeholder="नाम 1">
 <input id="e2" placeholder="नाम 2">
@@ -519,6 +521,12 @@ function todayISO(){
 let d=new Date(),offset=d.getTimezoneOffset();
 return new Date(d.getTime()-offset*60000).toISOString().slice(0,10);
 }
+$("datePicker").addEventListener("change",function(){
+$("date").value=isoToDDMMYYYY(this.value);
+});
+$("e_datePicker").addEventListener("change",function(){
+$("e_date").value=isoToDDMMYYYY(this.value);
+});
 $("payDate").value=todayISO();
 
 function safe(value){
@@ -540,17 +548,17 @@ setTimeout(()=>btn.innerText=old,1500);
 /* DAILY SAVE */
 window.saveData=async()=>{
 try{
-let note=$("noteInput").value.trim(),dateISO=$("date").value;
-if(!dateISO&&!note){showToast("दिनांक या नोट डालें");return;}
-if(dateISO){
+let note=$("noteInput").value.trim(),date=$("date").value;
+if(!date&&!note){showToast("दिनांक या नोट डालें");return;}
+if(date){
 await addDoc(collection(db,"jharkila"),{
-date:isoToDDMMYYYY(dateISO),n1:$("n1").value.trim(),n2:$("n2").value.trim(),
+date,n1:$("n1").value.trim(),n2:$("n2").value.trim(),
 n3:$("n3").value.trim(),n4:$("n4").value.trim(),
 n5:$("n5").value.trim(),n6:$("n6").value.trim(),time:Date.now()
 });
 }
 if(note)await addDoc(collection(db,"jharkila_note"),{text:note,time:Date.now()});
-$("date").value="";
+$("date").value="";$("datePicker").value="";
 ["n1","n2","n3","n4","n5","n6","noteInput"].forEach(id=>$(id).value="");
 buttonText($("saveBtn"),"✅ Saved","💾 Save");
 showToast("डेटा Save हो गया ✓");
@@ -876,7 +884,8 @@ try{
 let snap=await getDoc(doc(db,"jharkila",id));
 if(!snap.exists())return;
 let x=snap.data();
-$("e_date").value=ddmmyyyyToISO(x.date||"");
+$("e_date").value=x.date||"";
+$("e_datePicker").value=ddmmyyyyToISO(x.date||"");
 ["n1","n2","n3","n4","n5","n6"].forEach((key,i)=>{$("e"+(i+1)).value=x[key]||"";});
 editId=id;$("editPopup").style.display="flex";
 }catch(e){showToast(e.message);}
@@ -890,7 +899,7 @@ return;
 }
 if(!editId)return;
 try{
-let data={date:isoToDDMMYYYY($("e_date").value)};
+let data={date:$("e_date").value};
 ["n1","n2","n3","n4","n5","n6"].forEach((key,i)=>{data[key]=$("e"+(i+1)).value.trim();});
 await updateDoc(doc(db,"jharkila",editId),data);
 closePopup();
@@ -938,7 +947,7 @@ deleteType=type;
 
 $("deleteMessage").innerText=
 type==="note"?"क्या आप यह नोट Delete करना चाहते हैं?":
-"इस Row में जिन मजदूरों के नाम हैं, उनकी सभी हाजिरी वाली यह Row और सभी पुराने पेमेंट/एडवांस रिकॉर्ड भी Delete हो जाएँगे। क्या जारी रखें?";
+"क्या आप इस डेटा को Delete करना चाहते हैं?";
 
 $("deletePopup").style.display="flex";
 };
@@ -959,59 +968,59 @@ if(!deleteId)return;
 
 try{
 if(deleteType==="main"){
-// चुनी हुई Row में मौजूद मजदूरों के नाम पहले सुरक्षित करें।
-const row = attendanceData.find(x=>x.id===deleteId);
-if(!row)throw new Error("यह Row नहीं मिली।");
-
-const rowNames=[...new Set(
-["n1","n2","n3","n4","n5","n6"]
-.map(key=>String(row[key]||"").trim())
-.filter(Boolean)
-.map(normalizeName)
-)];
-
-if(rowNames.length){
-  // Worker master records पढ़कर नाम और aliases से सभी संबंधित worker IDs खोजें।
-  const workerSnap=await getDocs(collection(db,"jharkila_workers"));
-  const matchedWorkerIds=new Set();
-
-  workerSnap.forEach(d=>{
-    const x=d.data();
-    const knownNames=[x.name,...(Array.isArray(x.aliases)?x.aliases:[])]
-      .map(normalizeName).filter(Boolean);
-    if(knownNames.some(name=>rowNames.includes(name))){
-      matchedWorkerIds.add(d.id);
-    }
-  });
-
-  // इन मजदूरों के सभी Advance और Payment रिकॉर्ड हटाएँ।
-  const paymentSnap=await getDocs(collection(db,"jharkila_payments"));
-  const paymentDeletes=[];
-  paymentSnap.forEach(d=>{
-    const x=d.data();
-    const byId=matchedWorkerIds.has(String(x.workerId||""));
-    const byName=rowNames.includes(normalizeName(x.workerName||""));
-    if(byId||byName){
-      paymentDeletes.push(deleteDoc(doc(db,"jharkila_payments",d.id)));
-    }
-  });
-  await Promise.all(paymentDeletes);
+// चुनी हुई हाजिरी Row के सभी मजदूरों के नाम निकालें।
+const rowSnap=await getDoc(doc(db,"jharkila",deleteId));
+if(!rowSnap.exists()){
+showToast("यह रिकॉर्ड पहले ही Delete हो चुका है।");
+closeDeletePopup();
+return;
 }
+const row=rowSnap.data();
+const rowNames=["n1","n2","n3","n4","n5","n6"]
+.map(key=>String(row[key]||"").trim())
+.filter(Boolean);
+const targetNames=new Set(rowNames.map(normalizeName));
+const targetWorkerIds=new Set();
 
-// अंत में चुनी हुई attendance Row हटाएँ।
+// मजदूरों के मुख्य नाम और aliases से उनके सभी account IDs खोजें।
+const workerSnap=await getDocs(collection(db,"jharkila_workers"));
+workerSnap.forEach(workerDoc=>{
+const worker=workerDoc.data();
+const workerNames=[worker.name,...(Array.isArray(worker.aliases)?worker.aliases:[])]
+.filter(Boolean).map(normalizeName);
+if(workerNames.some(name=>targetNames.has(name))){
+targetWorkerIds.add(workerDoc.id);
+workerNames.forEach(name=>targetNames.add(name));
+}
+});
+
+// उन मजदूरों के सभी Advance और Payment रिकॉर्ड हटाएँ।
+const paymentSnap=await getDocs(collection(db,"jharkila_payments"));
+const paymentDeletes=[];
+paymentSnap.forEach(paymentDoc=>{
+const payment=paymentDoc.data();
+const belongsToWorker=targetWorkerIds.has(String(payment.workerId||"")) ||
+targetNames.has(normalizeName(payment.workerName||""));
+if(belongsToWorker)paymentDeletes.push(deleteDoc(paymentDoc.ref));
+});
+await Promise.all(paymentDeletes);
+
+// भुगतान रिकॉर्ड हटने के बाद चुनी हुई हाजिरी Row हटाएँ।
 await deleteDoc(doc(db,"jharkila",deleteId));
+closeDeletePopup();
+showToast("हाजिरी और उन मजदूरों का पूरा Advance/भुगतान Delete हो गया ✓");
+return;
 }
 else if(deleteType==="note"){
 await deleteDoc(doc(db,"jharkila_note",deleteId));
 }
 
 closeDeletePopup();
-showToast(deleteType==="main"
-  ?"Row और उसमें मौजूद मजदूरों के सभी पेमेंट/एडवांस Delete हो गए ✓"
-  :"नोट Delete हो गया ✓");
+showToast("रिकॉर्ड Delete हो गया ✓");
 
 }catch(e){
-showToast("Delete नहीं हुआ: "+e.message);
+console.error(e);
+showToast("Delete पूरा नहीं हुआ: "+e.message);
 }
 };
 
