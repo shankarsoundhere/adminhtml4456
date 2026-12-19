@@ -952,10 +952,9 @@ const row=attendanceData.find(r=>r.id===id);
 const names=row
 ?["n1","n2","n3","n4","n5","n6"].map(k=>String(row[k]||"").trim()).filter(Boolean)
 :[];
-$("deleteMessage").innerText=names.length
-?`क्या आप इस Row (${row.date}) की हाजिरी और इन मजदूरों (${names.join(", ")}) का सभी Advance व भुगतान Delete करना चाहते हैं?`
-:"क्या आप इस डेटा को Delete करना चाहते हैं?";
+$("deleteMessage").innerText="क्या आप इस डाटा को डिलीट करना चाहते है।";
 }
+
 
 $("deletePopup").style.display="flex";
 };
