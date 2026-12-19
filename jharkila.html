@@ -165,8 +165,7 @@ th:last-child,td:last-child{display:none}
 </div>
 
 <div class="dateWrap">
-<input id="date" placeholder="दिनांक" readonly>
-<input id="datePicker" class="datePicker" type="date">
+<input id="date" type="date" aria-label="दिनांक चुनें">
 </div>
 
 <input id="n1" placeholder="नाम 1">
@@ -228,8 +227,7 @@ th:last-child,td:last-child{display:none}
 <div class="popup-box">
 <h3>डेटा Edit करें</h3>
 <div class="dateWrap">
-<input id="e_date" placeholder="दिनांक" readonly>
-<input id="e_datePicker" class="datePicker" type="date">
+<input id="e_date" type="date" aria-label="दिनांक चुनें">
 </div>
 <input id="e1" placeholder="नाम 1">
 <input id="e2" placeholder="नाम 2">
@@ -521,12 +519,6 @@ function todayISO(){
 let d=new Date(),offset=d.getTimezoneOffset();
 return new Date(d.getTime()-offset*60000).toISOString().slice(0,10);
 }
-$("datePicker").addEventListener("change",function(){
-$("date").value=isoToDDMMYYYY(this.value);
-});
-$("e_datePicker").addEventListener("change",function(){
-$("e_date").value=isoToDDMMYYYY(this.value);
-});
 $("payDate").value=todayISO();
 
 function safe(value){
@@ -548,17 +540,17 @@ setTimeout(()=>btn.innerText=old,1500);
 /* DAILY SAVE */
 window.saveData=async()=>{
 try{
-let note=$("noteInput").value.trim(),date=$("date").value;
-if(!date&&!note){showToast("दिनांक या नोट डालें");return;}
-if(date){
+let note=$("noteInput").value.trim(),dateISO=$("date").value;
+if(!dateISO&&!note){showToast("दिनांक या नोट डालें");return;}
+if(dateISO){
 await addDoc(collection(db,"jharkila"),{
-date,n1:$("n1").value.trim(),n2:$("n2").value.trim(),
+date:isoToDDMMYYYY(dateISO),n1:$("n1").value.trim(),n2:$("n2").value.trim(),
 n3:$("n3").value.trim(),n4:$("n4").value.trim(),
 n5:$("n5").value.trim(),n6:$("n6").value.trim(),time:Date.now()
 });
 }
 if(note)await addDoc(collection(db,"jharkila_note"),{text:note,time:Date.now()});
-$("date").value="";$("datePicker").value="";
+$("date").value="";
 ["n1","n2","n3","n4","n5","n6","noteInput"].forEach(id=>$(id).value="");
 buttonText($("saveBtn"),"✅ Saved","💾 Save");
 showToast("डेटा Save हो गया ✓");
@@ -884,8 +876,7 @@ try{
 let snap=await getDoc(doc(db,"jharkila",id));
 if(!snap.exists())return;
 let x=snap.data();
-$("e_date").value=x.date||"";
-$("e_datePicker").value=ddmmyyyyToISO(x.date||"");
+$("e_date").value=ddmmyyyyToISO(x.date||"");
 ["n1","n2","n3","n4","n5","n6"].forEach((key,i)=>{$("e"+(i+1)).value=x[key]||"";});
 editId=id;$("editPopup").style.display="flex";
 }catch(e){showToast(e.message);}
@@ -899,7 +890,7 @@ return;
 }
 if(!editId)return;
 try{
-let data={date:$("e_date").value};
+let data={date:isoToDDMMYYYY($("e_date").value)};
 ["n1","n2","n3","n4","n5","n6"].forEach((key,i)=>{data[key]=$("e"+(i+1)).value.trim();});
 await updateDoc(doc(db,"jharkila",editId),data);
 closePopup();
