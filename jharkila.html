@@ -1012,10 +1012,10 @@ paymentsToDelete.map(p=>deleteDoc(doc(db,"jharkila_payments",p.id)))
 // 4. उस Row की हाजिरी (jharkila) Delete करें
 await deleteDoc(doc(db,"jharkila",deleteId));
 
-closeDeletePopup();
-showToast(`हाजिरी और ${paymentsToDelete.length} भुगतान/Advance Delete हो गए ✓`);
+CloseDeletePopup();
 return;
 }
+
 else if(deleteType==="note"){
 await deleteDoc(doc(db,"jharkila_note",deleteId));
 }
