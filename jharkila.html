@@ -256,7 +256,7 @@ th:last-child,td:last-child{display:none}
 <div class="popup" id="deletePopup">
 <div class="popup-box">
 <h3>Delete करना है?</h3>
-<p id="deleteMessage">क्या आप इस डेटा को Delete करना चाहते हैं?</p>
+<p id="deleteMessage">क्या आप इस डाटा को डिलीट करना चाहते है।</p>
 <button class="redBtn" onclick="confirmDelete()">🗑️ Delete</button>
 <button class="blueBtn" onclick="closeDeletePopup()">Cancel</button>
 </div>
@@ -540,10 +540,6 @@ return String(value||"").trim().replace(/\s+/g," ").toLocaleLowerCase("hi");
 function money(value){
 return "₹"+Number(value||0).toLocaleString("en-IN");
 }
-function buttonText(btn,text,old){
-btn.innerText=text;
-setTimeout(()=>btn.innerText=old,1500);
-}
 
 /* DAILY SAVE */
 window.saveData=async()=>{
@@ -560,8 +556,6 @@ n5:$("n5").value.trim(),n6:$("n6").value.trim(),time:Date.now()
 if(note)await addDoc(collection(db,"jharkila_note"),{text:note,time:Date.now()});
 $("date").value="";$("datePicker").value="";
 ["n1","n2","n3","n4","n5","n6","noteInput"].forEach(id=>$(id).value="");
-buttonText($("saveBtn"),"✅ Saved","💾 Save");
-showToast("डेटा Save हो गया ✓");
 }catch(e){showToast("Save नहीं हुआ: "+e.message);}
 };
 
@@ -837,7 +831,6 @@ workerId:selectedWorker.id,workerName:selectedWorker.name,
 date:isoToDDMMYYYY(date),type,amount,note,time:Date.now()
 });
 $("payAmount").value="";$("payNote").value="";
-showToast("भुगतान का रिकॉर्ड Save हो गया ✓");
 }catch(e){showToast("Save नहीं हुआ: "+e.message);}
 };
 
@@ -868,7 +861,6 @@ try{
 await deleteDoc(doc(db,"jharkila_payments",paymentDeleteId));
 paymentDeleteId=null;
 $("paymentDeleteBox").style.display="none";
-showToast("पैसा Delete हो गया ✓");
 }catch(e){
 showToast("Delete नहीं हुआ: "+e.message);
 }
@@ -903,7 +895,6 @@ let data={date:$("e_date").value};
 ["n1","n2","n3","n4","n5","n6"].forEach((key,i)=>{data[key]=$("e"+(i+1)).value.trim();});
 await updateDoc(doc(db,"jharkila",editId),data);
 closePopup();
-showToast("डेटा Update हो गया ✓");
 }catch(e){showToast(e.message);}
 };
 window.closePopup=()=>{$("editPopup").style.display="none";editId=null;};
@@ -931,7 +922,6 @@ if(!noteEditId)return;
 try{
 await updateDoc(doc(db,"jharkila_note",noteEditId),{text:$("editNote").value.trim()});
 closeNotePopup();
-showToast("नोट Update हो गया ✓");
 }catch(e){showToast(e.message);}
 };
 window.closeNotePopup=()=>{$("notePopup").style.display="none";noteEditId=null;};
@@ -948,13 +938,8 @@ deleteType=type;
 if(type==="note"){
 $("deleteMessage").innerText="क्या आप यह नोट Delete करना चाहते हैं?";
 }else{
-const row=attendanceData.find(r=>r.id===id);
-const names=row
-?["n1","n2","n3","n4","n5","n6"].map(k=>String(row[k]||"").trim()).filter(Boolean)
-:[];
 $("deleteMessage").innerText="क्या आप इस डाटा को डिलीट करना चाहते है।";
 }
-
 
 $("deletePopup").style.display="flex";
 };
@@ -1012,7 +997,7 @@ paymentsToDelete.map(p=>deleteDoc(doc(db,"jharkila_payments",p.id)))
 // 4. उस Row की हाजिरी (jharkila) Delete करें
 await deleteDoc(doc(db,"jharkila",deleteId));
 
-CloseDeletePopup();
+closeDeletePopup();
 return;
 }
 
@@ -1021,7 +1006,6 @@ await deleteDoc(doc(db,"jharkila_note",deleteId));
 }
 
 closeDeletePopup();
-showToast("रिकॉर्ड Delete हो गया ✓");
 
 }catch(e){
 showToast("Delete नहीं हुआ: "+e.message);
