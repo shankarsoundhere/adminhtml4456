@@ -339,7 +339,7 @@ th:last-child,td:last-child{display:none}
 
 <script type="module">
 import {
-db,collection,addDoc,onSnapshot,deleteDoc,doc,updateDoc,getDoc
+db,collection,addDoc,onSnapshot,deleteDoc,doc,updateDoc,getDoc,getDocs
 } from "./firebase.js";
 
 const DAILY_RATE=350;
@@ -947,7 +947,7 @@ deleteType=type;
 
 $("deleteMessage").innerText=
 type==="note"?"क्या आप यह नोट Delete करना चाहते हैं?":
-"क्या आप इस डेटा को Delete करना चाहते हैं?";
+"इस Row में जिन मजदूरों के नाम हैं, उनकी सभी हाजिरी वाली यह Row और सभी पुराने पेमेंट/एडवांस रिकॉर्ड भी Delete हो जाएँगे। क्या जारी रखें?";
 
 $("deletePopup").style.display="flex";
 };
@@ -968,6 +968,46 @@ if(!deleteId)return;
 
 try{
 if(deleteType==="main"){
+// चुनी हुई Row में मौजूद मजदूरों के नाम पहले सुरक्षित करें।
+const row = attendanceData.find(x=>x.id===deleteId);
+if(!row)throw new Error("यह Row नहीं मिली।");
+
+const rowNames=[...new Set(
+["n1","n2","n3","n4","n5","n6"]
+.map(key=>String(row[key]||"").trim())
+.filter(Boolean)
+.map(normalizeName)
+)];
+
+if(rowNames.length){
+  // Worker master records पढ़कर नाम और aliases से सभी संबंधित worker IDs खोजें।
+  const workerSnap=await getDocs(collection(db,"jharkila_workers"));
+  const matchedWorkerIds=new Set();
+
+  workerSnap.forEach(d=>{
+    const x=d.data();
+    const knownNames=[x.name,...(Array.isArray(x.aliases)?x.aliases:[])]
+      .map(normalizeName).filter(Boolean);
+    if(knownNames.some(name=>rowNames.includes(name))){
+      matchedWorkerIds.add(d.id);
+    }
+  });
+
+  // इन मजदूरों के सभी Advance और Payment रिकॉर्ड हटाएँ।
+  const paymentSnap=await getDocs(collection(db,"jharkila_payments"));
+  const paymentDeletes=[];
+  paymentSnap.forEach(d=>{
+    const x=d.data();
+    const byId=matchedWorkerIds.has(String(x.workerId||""));
+    const byName=rowNames.includes(normalizeName(x.workerName||""));
+    if(byId||byName){
+      paymentDeletes.push(deleteDoc(doc(db,"jharkila_payments",d.id)));
+    }
+  });
+  await Promise.all(paymentDeletes);
+}
+
+// अंत में चुनी हुई attendance Row हटाएँ।
 await deleteDoc(doc(db,"jharkila",deleteId));
 }
 else if(deleteType==="note"){
@@ -975,7 +1015,9 @@ await deleteDoc(doc(db,"jharkila_note",deleteId));
 }
 
 closeDeletePopup();
-showToast("रिकॉर्ड Delete हो गया ✓");
+showToast(deleteType==="main"
+  ?"Row और उसमें मौजूद मजदूरों के सभी पेमेंट/एडवांस Delete हो गए ✓"
+  :"नोट Delete हो गया ✓");
 
 }catch(e){
 showToast("Delete नहीं हुआ: "+e.message);
