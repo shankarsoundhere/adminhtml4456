@@ -339,7 +339,7 @@ th:last-child,td:last-child{display:none}
 
 <script type="module">
 import {
-db,collection,addDoc,onSnapshot,deleteDoc,doc,updateDoc,getDoc,getDocs
+db,collection,addDoc,onSnapshot,deleteDoc,doc,updateDoc,getDoc
 } from "./firebase.js";
 
 const DAILY_RATE=350;
@@ -945,9 +945,17 @@ return;
 deleteId=id;
 deleteType=type;
 
-$("deleteMessage").innerText=
-type==="note"?"क्या आप यह नोट Delete करना चाहते हैं?":
-"क्या आप इस डेटा को Delete करना चाहते हैं?";
+if(type==="note"){
+$("deleteMessage").innerText="क्या आप यह नोट Delete करना चाहते हैं?";
+}else{
+const row=attendanceData.find(r=>r.id===id);
+const names=row
+?["n1","n2","n3","n4","n5","n6"].map(k=>String(row[k]||"").trim()).filter(Boolean)
+:[];
+$("deleteMessage").innerText=names.length
+?`क्या आप इस Row (${row.date}) की हाजिरी और इन मजदूरों (${names.join(", ")}) का सभी Advance व भुगतान Delete करना चाहते हैं?`
+:"क्या आप इस डेटा को Delete करना चाहते हैं?";
+}
 
 $("deletePopup").style.display="flex";
 };
@@ -968,47 +976,45 @@ if(!deleteId)return;
 
 try{
 if(deleteType==="main"){
-// चुनी हुई हाजिरी Row के सभी मजदूरों के नाम निकालें।
-const rowSnap=await getDoc(doc(db,"jharkila",deleteId));
-if(!rowSnap.exists()){
-showToast("यह रिकॉर्ड पहले ही Delete हो चुका है।");
-closeDeletePopup();
-return;
+const row=attendanceData.find(r=>r.id===deleteId);
+
+// 1. इस Row में मौजूद सभी मजदूरों के नाम निकालें
+const rowNames=new Set();
+if(row){
+["n1","n2","n3","n4","n5","n6"].forEach(key=>{
+const norm=normalizeName(row[key]);
+if(norm)rowNames.add(norm);
+});
 }
-const row=rowSnap.data();
-const rowNames=["n1","n2","n3","n4","n5","n6"]
-.map(key=>String(row[key]||"").trim())
-.filter(Boolean);
-const targetNames=new Set(rowNames.map(normalizeName));
+
+// 2. उन नामों से जुड़े सभी workerId और aliases इकट्ठा करें
 const targetWorkerIds=new Set();
+const targetNames=new Set(rowNames);
 
-// मजदूरों के मुख्य नाम और aliases से उनके सभी account IDs खोजें।
-const workerSnap=await getDocs(collection(db,"jharkila_workers"));
-workerSnap.forEach(workerDoc=>{
-const worker=workerDoc.data();
-const workerNames=[worker.name,...(Array.isArray(worker.aliases)?worker.aliases:[])]
-.filter(Boolean).map(normalizeName);
-if(workerNames.some(name=>targetNames.has(name))){
-targetWorkerIds.add(workerDoc.id);
-workerNames.forEach(name=>targetNames.add(name));
+workers.forEach(w=>{
+const allNames=[w.name,...(w.aliases||[])].map(normalizeName).filter(Boolean);
+const matched=allNames.some(n=>rowNames.has(n));
+if(matched){
+const group=getWorkerGroup(w);
+(group.memberIds||[w.id]).forEach(mid=>targetWorkerIds.add(mid));
+allNames.forEach(n=>targetNames.add(n));
 }
 });
 
-// उन मजदूरों के सभी Advance और Payment रिकॉर्ड हटाएँ।
-const paymentSnap=await getDocs(collection(db,"jharkila_payments"));
-const paymentDeletes=[];
-paymentSnap.forEach(paymentDoc=>{
-const payment=paymentDoc.data();
-const belongsToWorker=targetWorkerIds.has(String(payment.workerId||"")) ||
-targetNames.has(normalizeName(payment.workerName||""));
-if(belongsToWorker)paymentDeletes.push(deleteDoc(paymentDoc.ref));
-});
-await Promise.all(paymentDeletes);
+// 3. उन सभी मजदूरों के Advance और भुगतान (jharkila_payments) Delete करें
+const paymentsToDelete=payments.filter(p=>
+targetWorkerIds.has(p.workerId)||targetNames.has(normalizeName(p.workerName))
+);
 
-// भुगतान रिकॉर्ड हटने के बाद चुनी हुई हाजिरी Row हटाएँ।
+await Promise.all(
+paymentsToDelete.map(p=>deleteDoc(doc(db,"jharkila_payments",p.id)))
+);
+
+// 4. उस Row की हाजिरी (jharkila) Delete करें
 await deleteDoc(doc(db,"jharkila",deleteId));
+
 closeDeletePopup();
-showToast("हाजिरी और उन मजदूरों का पूरा Advance/भुगतान Delete हो गया ✓");
+showToast(`हाजिरी और ${paymentsToDelete.length} भुगतान/Advance Delete हो गए ✓`);
 return;
 }
 else if(deleteType==="note"){
@@ -1019,8 +1025,7 @@ closeDeletePopup();
 showToast("रिकॉर्ड Delete हो गया ✓");
 
 }catch(e){
-console.error(e);
-showToast("Delete पूरा नहीं हुआ: "+e.message);
+showToast("Delete नहीं हुआ: "+e.message);
 }
 };
 
