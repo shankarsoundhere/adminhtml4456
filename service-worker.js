@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "shankar-admin-";
-const CACHE_NAME = "shankar-admin-v7";
+const CACHE_NAME = "shankar-admin-v8";
 const BASE = new URL("./", self.location).href;
 
 const FILES_TO_CACHE = [
