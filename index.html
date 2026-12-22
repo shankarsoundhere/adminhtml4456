@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login</title>
+<title>Admin Login</title>
 
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffffff">
@@ -20,13 +20,14 @@ body{
   display:flex;
   justify-content:center;
   align-items:center;
-  height:100vh;
+  min-height:100vh;
+  padding:16px;
 }
 
 .box{
   background:white;
-  width:90%;
-  max-width:320px;
+  width:100%;
+  max-width:340px;
   padding:22px;
   border-radius:12px;
   box-shadow:0 4px 12px rgba(0,0,0,0.08);
@@ -34,7 +35,7 @@ body{
 }
 
 h2{
-  margin-bottom:15px;
+  margin:0 0 15px 0;
   font-size:20px;
 }
 
@@ -56,6 +57,7 @@ button{
   border:none;
   border-radius:8px;
   font-size:16px;
+  font-weight:bold;
   cursor:pointer;
 }
 
@@ -64,14 +66,20 @@ button:active{
   background:#0b5ed7;
 }
 
+button:disabled{
+  opacity:0.65;
+  cursor:not-allowed;
+  transform:none;
+}
+
 .errorMsg{
   display:none;
   color:#dc3545;
   background:#ffe6e6;
-  padding:8px;
+  padding:8px 10px;
   border-radius:6px;
   font-size:14px;
-  margin-top:8px;
+  margin:8px 0 0 0;
 }
 </style>
 </head>
@@ -79,52 +87,107 @@ button:active{
 <body>
 
 <div class="box">
+  <h2>🔐 Admin Login</h2>
 
-<h2>Admin Login</h2>
+  <form id="loginForm">
+    <input id="email" type="email" placeholder="Admin Email" autocomplete="username" required>
+    <input id="pass" type="password" placeholder="Password" autocomplete="current-password" required>
 
-<input id="user" placeholder="Username">
-<input id="pass" type="password" placeholder="Password">
+    <p id="errorMsg" class="errorMsg"></p>
 
-<p id="errorMsg" class="errorMsg">
-❌ Wrong Username or Password
-</p>
-
-<button onclick="login()">Login</button>
-
+    <button id="loginBtn" type="submit">Login</button>
+  </form>
 </div>
 
-<script>
+<script type="module">
+import {
+  auth,
+  ADMIN_UID,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "./firebase.js";
 
-// Enter key login
-document.addEventListener("keypress",function(e){
-  if(e.key==="Enter"){
-    login();
+const form = document.getElementById("loginForm");
+const emailInput = document.getElementById("email");
+const passInput = document.getElementById("pass");
+const loginBtn = document.getElementById("loginBtn");
+const errorEl = document.getElementById("errorMsg");
+
+function showError(msg) {
+  errorEl.textContent = msg;
+  errorEl.style.display = "block";
+}
+
+function hideError() {
+  errorEl.style.display = "none";
+}
+
+emailInput.addEventListener("input", hideError);
+passInput.addEventListener("input", hideError);
+
+onAuthStateChanged(auth, async (user) => {
+  if (user && user.uid === ADMIN_UID) {
+    sessionStorage.setItem("login", "true");
+    location.replace("dashboard.html");
+  } else if (user) {
+    try {
+      await signOut(auth);
+    } catch (e) {
+      console.error(e);
+    }
   }
 });
 
-function login(){
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  hideError();
 
-let u = document.getElementById("user").value.trim();
-let p = document.getElementById("pass").value.trim();
-let error = document.getElementById("errorMsg");
+  const email = emailInput.value.trim();
+  const password = passInput.value;
 
-if(u==="Nitish" && p==="@@389124@@"){
-  sessionStorage.setItem("login","true");
-  location.href="dashboard.html";
-}else{
-  error.style.display = "block";
-}
+  if (!email || !password) {
+    showError("❌ कृपया Email और Password डालें।");
+    return;
+  }
 
-}
+  loginBtn.disabled = true;
+  loginBtn.textContent = "लॉगिन हो रहा है...";
 
-// Hide error when typing
-document.getElementById("user").addEventListener("input", hideError);
-document.getElementById("pass").addEventListener("input", hideError);
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, password);
 
-function hideError(){
-  document.getElementById("errorMsg").style.display = "none";
-}
+    if (cred.user.uid !== ADMIN_UID) {
+      await signOut(auth);
+      showError("❌ यह अकाउंट Admin के लिए अधिकृत नहीं है।");
+      return;
+    }
 
+    sessionStorage.setItem("login", "true");
+    location.replace("dashboard.html");
+  } catch (err) {
+    console.error("Login Error:", err);
+    const code = err && err.code ? err.code : "";
+
+    if (
+      code === "auth/invalid-credential" ||
+      code === "auth/wrong-password" ||
+      code === "auth/user-not-found" ||
+      code === "auth/invalid-email"
+    ) {
+      showError("❌ गलत Email या Password!");
+    } else if (code === "auth/too-many-requests") {
+      showError("⚠️ बहुत बार गलत कोशिश हुई है। थोड़ी देर बाद प्रयास करें।");
+    } else if (code === "auth/network-request-failed") {
+      showError("📡 इंटरनेट कनेक्शन जाँचें।");
+    } else {
+      showError("❌ लॉगिन नहीं हो सका। दोबारा कोशिश करें।");
+    }
+  } finally {
+    loginBtn.disabled = false;
+    loginBtn.textContent = "Login";
+  }
+});
 </script>
 
 <script src="pwa.js"></script>
