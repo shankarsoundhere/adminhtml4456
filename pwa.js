@@ -1,49 +1,39 @@
-// pwa.js
+// pwa.js (Admin)
 
 if ("serviceWorker" in navigator) {
-
   window.addEventListener("load", () => {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let refreshing = false;
 
-    navigator.serviceWorker.register("./service-worker.js")
-    .then(reg => {
-
-      console.log("✅ Service Worker Registered");
-
-      // 🔥 Update detect
-      reg.onupdatefound = () => {
-
-        const newWorker = reg.installing;
-
-        newWorker.onstatechange = () => {
-
-          if (newWorker.state === "installed") {
-
-            if (navigator.serviceWorker.controller) {
-
-              // New update available
-              console.log("🔄 New Update Available");
-
-              if (confirm("नई अपडेट आ गई है, Reload करें?")) {
-                window.location.reload();
-              }
-
-            } else {
-
-              console.log("📦 App Cached First Time");
-
-            }
-
-          }
-
-        };
-
-      };
-
-    })
-    .catch(err => {
-      console.log("❌ Service Worker Error:", err);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || refreshing) return;
+      refreshing = true;
+      window.location.reload();
     });
 
-  });
+    navigator.serviceWorker
+      .register("./service-worker.js", { scope: "./" })
+      .then((reg) => {
+        if (reg.waiting) {
+          reg.waiting.postMessage({ type: "SKIP_WAITING" });
+        }
 
+        reg.addEventListener("updatefound", () => {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+
+          newWorker.addEventListener("statechange", () => {
+            if (
+              newWorker.state === "installed" &&
+              navigator.serviceWorker.controller
+            ) {
+              newWorker.postMessage({ type: "SKIP_WAITING" });
+            }
+          });
+        });
+      })
+      .catch((err) => {
+        console.error("Service Worker Error:", err);
+      });
+  });
 }
