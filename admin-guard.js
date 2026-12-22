@@ -68,6 +68,12 @@ const adminReady = new Promise((resolve) => {
 
 await adminReady;
 
+window.addEventListener("pagehide", (e) => {
+  if (!e.persisted) {
+    inPopstate = false;
+  }
+});
+
 async function adminLogout(forceLogout = false) {
   const isBackPress =
     !forceLogout &&
