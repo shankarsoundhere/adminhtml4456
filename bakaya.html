@@ -83,6 +83,16 @@ button {
   font-weight: bold;
 }
 
+a.tag {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+a.tag:hover {
+  background: #ced6e0;
+}
+
 .amount {
   font-size: 14px;
   margin: 4px 0 6px;
@@ -612,12 +622,25 @@ onSnapshot(
         callButtons += `<a class="call" href="tel:${escapeHTML(phone2Call)}">📞 Call</a>`;
       }
 
+      const safeLink = (x.link || "").trim();
+      const validLink = safeLink
+        ? (/^https?:\/\//i.test(safeLink) ? safeLink : "https://" + safeLink)
+        : "";
+
+      const renderTag = (text, extraClass = "") => {
+        const label = escapeHTML(text || "-");
+        if (validLink) {
+          return `<a class="tag ${extraClass}" href="${escapeHTML(validLink)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+        }
+        return `<span class="tag ${extraClass}">${label}</span>`;
+      };
+
       html += `
       <div class="card">
         <div class="top">
-          <span class="tag notranslate" translate="no">${escapeHTML(x.date || "-")}</span>
-          <span class="tag">${escapeHTML(x.work || "-")}</span>
-          <span class="tag">${escapeHTML(x.place || "-")}</span>
+          ${renderTag(x.date, "notranslate")}
+          ${renderTag(x.work)}
+          ${renderTag(x.place)}
         </div>
 
         <div class="amount">${escapeHTML(x.amount || "-")}</div>
