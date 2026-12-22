@@ -11,95 +11,239 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 <style>
-body{font-family:Arial;background:#f1f3f6;padding:10px;}
-.box{max-width:1000px;margin:auto;background:white;padding:15px;border-radius:10px;}
-input,button{width:100%;padding:10px;margin:5px 0;box-sizing:border-box;font-size:16px;}
-button{background:#28a745;color:white;border:none;border-radius:5px;cursor:pointer;}
-
-#phone2,#e_phone2{
-display:none;
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f3f6;
+  padding: 10px;
 }
 
-.dateWrap{position:relative;}
-#datePicker,#e_datePicker{
-position:absolute;
-left:0;
-top:5px;
-width:100%;
-height:42px;
-opacity:0;
-z-index:2;
-cursor:pointer;
+.box {
+  max-width: 1000px;
+  margin: auto;
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
 }
 
-.card{background:#f1f2f6;padding:8px 10px;border-radius:12px;margin-top:8px;box-shadow:0 2px 6px rgba(0,0,0,0.1);}
-.top{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;}
-.tag{background:#dfe4ea;padding:3px 8px;border-radius:8px;font-size:13px;font-weight:bold;}
-.amount{font-size:14px;margin:4px 0 6px;word-break:break-word;}
-.row{display:flex;justify-content:space-between;align-items:center;gap:6px;}
-.person{font-size:14px;display:flex;align-items:center;gap:6px;}
-.phoneText{font-size:12px;color:#555;margin-top:2px;}
-.icon{font-size:18px;}
+input, button {
+  width: 100%;
+  padding: 10px;
+  margin: 5px 0;
+  box-sizing: border-box;
+  font-size: 16px;
+}
 
-.callBox{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;}
-.call{background:#28c34a;color:white;padding:5px 12px;border-radius:16px;font-size:13px;font-weight:bold;text-decoration:none;}
+button {
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
 
-.action{display:flex;gap:4px;margin-top:6px;}
-.action button{padding:5px 8px;font-size:12px;}
+#phone2, #e_phone2 {
+  display: none;
+}
 
-.popup{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);justify-content:center;align-items:center;z-index:999;}
-.popup-box{background:white;padding:15px;border-radius:10px;width:90%;max-width:400px;}
-.redBtn{background:red;}
-.blueBtn{background:#007bff;}
+.dateWrap {
+  position: relative;
+}
+
+#datePicker, #e_datePicker {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 100%;
+  height: 42px;
+  opacity: 0;
+  z-index: 2;
+  cursor: pointer;
+}
+
+.card {
+  background: #f1f2f6;
+  padding: 8px 10px;
+  border-radius: 12px;
+  margin-top: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.top {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.tag {
+  background: #dfe4ea;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.amount {
+  font-size: 14px;
+  margin: 4px 0 6px;
+  word-break: break-word;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.person {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.phoneText {
+  font-size: 12px;
+  color: #555;
+  margin-top: 2px;
+}
+
+.icon {
+  font-size: 18px;
+}
+
+.callBox {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.call {
+  background: #28c34a;
+  color: white;
+  padding: 5px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.action {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.action button {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.popup {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.popup-box {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  width: 90%;
+  max-width: 400px;
+}
+
+.redBtn { background: red; }
+.blueBtn { background: #007bff; }
 
 /* COMMON EDIT / DELETE MODE BAR */
-.deleteModeBar{
-display:flex;
-align-items:center;
-justify-content:space-between;
-background:#fff3cd;
-border:1px solid #ffeeba;
-padding:8px 12px;
-border-radius:8px;
-margin:8px 0 12px 0;
-font-size:14px;
-font-weight:bold;
-color:#856404;
+.deleteModeBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff3cd;
+  border: 1px solid #ffeeba;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin: 8px 0 12px 0;
+  font-size: 14px;
+  font-weight: bold;
+  color: #856404;
 }
 
-.deleteModeBar.unlocked{
-background:#f8d7da;
-border-color:#f5c6cb;
-color:#721c24;
+.deleteModeBar.unlocked {
+  background: #f8d7da;
+  border-color: #f5c6cb;
+  color: #721c24;
 }
 
-.deleteModeLabel{
-display:flex;
-align-items:center;
-gap:8px;
-cursor:pointer;
-margin:0;
+.deleteModeLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  margin: 0;
 }
 
-.deleteModeLabel input[type="checkbox"]{
-width:18px;
-height:18px;
-margin:0;
-cursor:pointer;
+.deleteModeLabel input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
 }
 
-.actionBtnLocked{
-opacity:0.45;
+.actionBtnLocked {
+  opacity: 0.45;
 }
 
-@media print{
-input,button,.action,.popup,#datePicker,#e_datePicker,.deleteModeBar{display:none !important;}
-body{background:white;padding:0;}
-.box{max-width:100%;margin:0;padding:10px;box-shadow:none;}
-.card{box-shadow:none;border:1px solid #ddd;page-break-inside:avoid;}
-h2{text-align:center;margin:0 0 10px 0;}
-.callBox{display:flex !important;gap:5px;flex-wrap:wrap;justify-content:flex-end;}
-.call{display:inline-block !important;background:#28c34a !important;color:white !important;padding:5px 12px;border-radius:16px;font-size:13px;font-weight:bold;text-decoration:none;}
+@media print {
+  input, button, .action, .popup, #datePicker, #e_datePicker, .deleteModeBar {
+    display: none !important;
+  }
+  body {
+    background: white;
+    padding: 0;
+  }
+  .box {
+    max-width: 100%;
+    margin: 0;
+    padding: 10px;
+    box-shadow: none;
+  }
+  .card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+    page-break-inside: avoid;
+  }
+  h2 {
+    text-align: center;
+    margin: 0 0 10px 0;
+  }
+  .callBox {
+    display: flex !important;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .call {
+    display: inline-block !important;
+    background: #28c34a !important;
+    color: white !important;
+    padding: 5px 12px;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+  }
 }
 </style>
 </head>
@@ -108,523 +252,554 @@ h2{text-align:center;margin:0 0 10px 0;}
 
 <div class="box">
 
-<h2>बकाया</h2>
+  <h2>बकाया</h2>
 
-<!-- COMMON EDIT / DELETE MODE -->
-<div class="deleteModeBar" id="deleteModeBar">
-  <label class="deleteModeLabel">
-    <input type="checkbox" id="commonDeleteCheck">
-    <span>Common Edit / Delete Mode</span>
-  </label>
-  <span id="deleteModeStatus">🔒 OFF</span>
-</div>
+  <!-- COMMON EDIT / DELETE MODE -->
+  <div class="deleteModeBar" id="deleteModeBar">
+    <label class="deleteModeLabel">
+      <input type="checkbox" id="commonDeleteCheck">
+      <span>Common Edit / Delete Mode</span>
+    </label>
+    <span id="deleteModeStatus" class="notranslate" translate="no">🔒 OFF</span>
+  </div>
 
-<div class="dateWrap">
-<input id="date" placeholder="दिनांक" readonly>
-<input id="datePicker" type="date">
-</div>
+  <div class="dateWrap">
+    <input id="date" class="notranslate" translate="no" placeholder="दिनांक" readonly>
+    <input id="datePicker" type="date">
+  </div>
 
-<input id="work" placeholder="काम">
-<input id="place" placeholder="जगह">
-<input id="amount" placeholder="बकाया राशि">
-<input id="name" placeholder="नाम">
-<input id="phone1" placeholder="मोबाइल नंबर">
-<input id="phone2" placeholder="मोबाइल नंबर">
+  <input id="work" placeholder="काम">
+  <input id="place" placeholder="जगह">
+  <input id="amount" placeholder="बकाया राशि">
+  <input id="name" placeholder="नाम">
+  <input id="phone1" class="notranslate" translate="no" placeholder="मोबाइल नंबर">
+  <input id="phone2" class="notranslate" translate="no" placeholder="मोबाइल नंबर">
 
-<button id="saveBtn" onclick="saveData()">💾 Save</button>
-<button onclick="printData()">🖨️ Print</button>
-<button onclick="location.href='bakaya_trash.html'">🗑️ Trash</button>
+  <button type="button" id="saveBtn">💾 Save</button>
+  <button type="button" id="printBtn">🖨️ Print</button>
+  <button type="button" id="trashBtn">🗑️ Trash</button>
 
-<div id="list"></div>
+  <div id="list"></div>
 
 </div>
 
 <!-- COMMON PASSWORD POPUP -->
 <div class="popup" id="passPopup" style="z-index:2000;">
-<div class="popup-box" style="text-align:center;">
-<h3>🔐 Security Password</h3>
-<p style="font-size:14px; color:#444;">Edit / Delete चालू करने के लिए पासवर्ड डालें:</p>
-<input type="password" id="deletePassInput" placeholder="पासवर्ड डालें" autocomplete="off">
-<p id="passErrorMsg" style="color:red; font-size:13px; display:none; margin:5px 0;"></p>
-<button id="verifyPassBtn" onclick="verifyDeletePassword()" class="blueBtn">Unlock</button>
-<button onclick="closePassPopup()" class="redBtn">Cancel</button>
-</div>
+  <div class="popup-box" style="text-align:center;">
+    <h3>🔐 Security Password</h3>
+    <p style="font-size:14px; color:#444;">Edit / Delete चालू करने के लिए पासवर्ड डालें:</p>
+    <input type="password" id="deletePassInput" class="notranslate" translate="no" placeholder="पासवर्ड डालें" autocomplete="off">
+    <p id="passErrorMsg" style="color:red; font-size:13px; display:none; margin:5px 0;"></p>
+    <button type="button" id="verifyPassBtn" class="blueBtn">Unlock</button>
+    <button type="button" id="closePassBtn" class="redBtn">Cancel</button>
+  </div>
 </div>
 
+<!-- EDIT POPUP -->
 <div class="popup" id="editPopup">
-<div class="popup-box">
+  <div class="popup-box">
+    <h3>Edit Data</h3>
 
-<h3>Edit Data</h3>
+    <div class="dateWrap">
+      <input id="e_date" class="notranslate" translate="no" placeholder="दिनांक" readonly>
+      <input id="e_datePicker" type="date">
+    </div>
 
-<div class="dateWrap">
-<input id="e_date" placeholder="दिनांक" readonly>
-<input id="e_datePicker" type="date">
+    <input id="e_work" placeholder="काम">
+    <input id="e_place" placeholder="जगह">
+    <input id="e_amount" placeholder="बकाया राशि">
+    <input id="e_name" placeholder="नाम">
+    <input id="e_phone1" class="notranslate" translate="no" placeholder="मोबाइल नंबर 1 - दूसरा नंबर डालने के लिए double click करें">
+    <input id="e_phone2" class="notranslate" translate="no" placeholder="मोबाइल नंबर 2">
+
+    <button type="button" id="updateBtn">✅ Update</button>
+    <button type="button" id="closeEditBtn" class="redBtn">❌ Cancel</button>
+  </div>
 </div>
 
-<input id="e_work" placeholder="काम">
-<input id="e_place" placeholder="जगह">
-<input id="e_amount" placeholder="बकाया राशि">
-<input id="e_name" placeholder="नाम">
-<input id="e_phone1" placeholder="मोबाइल नंबर 1 - दूसरा नंबर डालने के लिए double click करें">
-<input id="e_phone2" placeholder="मोबाइल नंबर 2">
-
-<button id="updateBtn" onclick="updateData()">✅ Update</button>
-<button class="redBtn" onclick="closePopup()">❌ Cancel</button>
-
-</div>
-</div>
-
+<!-- DELETE POPUP -->
 <div class="popup" id="deletePopup">
-<div class="popup-box">
-<h3>Delete करना है?</h3>
-<p>क्या आप इस data को delete करना चाहते हैं?</p>
+  <div class="popup-box">
+    <h3>Delete करना है?</h3>
+    <p>क्या आप इस data को delete करना चाहते हैं?</p>
 
-<button class="redBtn" onclick="confirmDelete()">🗑️ Delete</button>
-<button class="blueBtn" onclick="closeDeletePopup()">Cancel</button>
-</div>
+    <button type="button" id="confirmDeleteBtn" class="redBtn">🗑️ Delete</button>
+    <button type="button" id="cancelDeleteBtn" class="blueBtn">Cancel</button>
+  </div>
 </div>
 
 <script type="module">
-
+import { adminLogout } from "./admin-guard.js";
 import {
-db,
-collection,
-addDoc,
-onSnapshot,
-deleteDoc,
-doc,
-updateDoc,
-getDoc,
-writeBatch
+  db,
+  collection,
+  addDoc,
+  onSnapshot,
+  doc,
+  updateDoc,
+  getDoc,
+  writeBatch
 } from "./firebase.js";
 
-const colRef = collection(db,"bakaya");
-let editId=null;
-let deleteId=null;
-let pendingAction=null;
-let isActionUnlocked=false;
+const colRef = collection(db, "bakaya");
+let editId = null;
+let deleteId = null;
+let pendingAction = null;
+let isActionUnlocked = false;
 
-const $ = (id)=>document.getElementById(id);
+const $ = (id) => document.getElementById(id);
+
+function escapeHTML(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
 
 /* =====================================================
    COMMON EDIT / DELETE MODE LOGIC
 ===================================================== */
-function updateSecurityUI(){
-const bar=$("deleteModeBar");
-const status=$("deleteModeStatus");
-const chk=$("commonDeleteCheck");
+function updateSecurityUI() {
+  const bar = $("deleteModeBar");
+  const status = $("deleteModeStatus");
+  const chk = $("commonDeleteCheck");
 
-chk.checked=isActionUnlocked;
+  chk.checked = isActionUnlocked;
 
-if(isActionUnlocked){
-bar.classList.add("unlocked");
-status.textContent="🔓 ON";
-}else{
-bar.classList.remove("unlocked");
-status.textContent="🔒 OFF";
+  if (isActionUnlocked) {
+    bar.classList.add("unlocked");
+    status.textContent = "🔓 ON";
+  } else {
+    bar.classList.remove("unlocked");
+    status.textContent = "🔒 OFF";
+  }
+
+  document.querySelectorAll(".secActionBtn").forEach((btn) => {
+    if (isActionUnlocked) {
+      btn.classList.remove("actionBtnLocked");
+    } else {
+      btn.classList.add("actionBtnLocked");
+    }
+  });
 }
 
-document.querySelectorAll(".secActionBtn").forEach(btn=>{
-if(isActionUnlocked){
-btn.classList.remove("actionBtnLocked");
-}else{
-btn.classList.add("actionBtnLocked");
-}
-});
-}
-
-function openPasswordPrompt(actionObj=null){
-pendingAction=actionObj;
-$("deletePassInput").value="";
-$("passErrorMsg").style.display="none";
-$("passPopup").style.display="flex";
-setTimeout(()=>$("deletePassInput").focus(),100);
+function openPasswordPrompt(actionObj = null) {
+  pendingAction = actionObj;
+  $("deletePassInput").value = "";
+  $("passErrorMsg").style.display = "none";
+  $("passPopup").style.display = "flex";
+  setTimeout(() => $("deletePassInput").focus(), 100);
 }
 
-$("commonDeleteCheck").addEventListener("change",function(){
-if(this.checked){
-this.checked=false;
-openPasswordPrompt(null);
-}else{
-isActionUnlocked=false;
-pendingAction=null;
-updateSecurityUI();
-}
-});
-
-$("deletePassInput").addEventListener("keypress",function(e){
-if(e.key==="Enter"){
-verifyDeletePassword();
-}
+$("commonDeleteCheck").addEventListener("change", function () {
+  if (this.checked) {
+    this.checked = false;
+    openPasswordPrompt(null);
+  } else {
+    isActionUnlocked = false;
+    pendingAction = null;
+    updateSecurityUI();
+  }
 });
 
-window.verifyDeletePassword=async function(){
-const entered=$("deletePassInput").value.trim();
-const errEl=$("passErrorMsg");
-const btn=$("verifyPassBtn");
-
-if(!entered){
-errEl.textContent="कृपया पासवर्ड डालें।";
-errEl.style.display="block";
-return;
-}
-
-btn.disabled=true;
-btn.textContent="जाँच हो रही है...";
-
-try{
-const snap=await getDoc(doc(db,"security","config"));
-const savedPass=snap.exists()?String(snap.data().deletePassword||""):"";
-
-if(!savedPass){
-errEl.textContent="अभी कोई Password सेट नहीं है। पहले Dashboard → Password से पासवर्ड सेट करें।";
-errEl.style.display="block";
-}else if(entered===savedPass){
-isActionUnlocked=true;
-$("passPopup").style.display="none";
-updateSecurityUI();
-
-if(pendingAction){
-const act=pendingAction;
-pendingAction=null;
-if(act.type==="delete"){
-deleteId=act.id;
-$("deletePopup").style.display="flex";
-}else if(act.type==="edit"){
-editData(act.id);
-}
-}
-}else{
-errEl.textContent="❌ गलत पासवर्ड!";
-errEl.style.display="block";
-}
-}catch(err){
-console.error(err);
-errEl.textContent="त्रुटि हुई: इंटरनेट या Firebase जाँचें।";
-errEl.style.display="block";
-}finally{
-btn.disabled=false;
-btn.textContent="Unlock";
-}
-};
-
-window.closePassPopup=function(){
-$("passPopup").style.display="none";
-pendingAction=null;
-isActionUnlocked=false;
-updateSecurityUI();
-};
-
-window.addEventListener("beforeunload",()=>{
-isActionUnlocked=false;
+$("deletePassInput").addEventListener("keypress", function (e) {
+  if (e.key === "Enter") {
+    verifyDeletePassword();
+  }
 });
 
-window.addEventListener("pagehide",()=>{
-isActionUnlocked=false;
-updateSecurityUI();
-});
+async function verifyDeletePassword() {
+  const entered = $("deletePassInput").value.trim();
+  const errEl = $("passErrorMsg");
+  const btn = $("verifyPassBtn");
 
-/* =====================================================
-   EXISTING APP FUNCTIONS
-===================================================== */
-$("phone1").addEventListener("dblclick",()=>{
-$("phone2").style.display="block";
-$("phone2").focus();
-});
-
-$("e_phone1").addEventListener("dblclick",()=>{
-$("e_phone2").style.display="block";
-$("e_phone2").focus();
-});
-
-function isoToDDMMYYYY(iso){
-if(!iso) return "";
-let p=iso.split("-");
-return p[2]+"-"+p[1]+"-"+p[0];
-}
-
-function ddmmyyyyToISO(dateStr){
-if(!dateStr) return "";
-let p=dateStr.split("-");
-if(p.length!==3) return "";
-return p[2]+"-"+p[1].padStart(2,"0")+"-"+p[0].padStart(2,"0");
-}
-
-$("datePicker").addEventListener("change",function(){
-$("date").value = isoToDDMMYYYY(this.value);
-});
-
-$("e_datePicker").addEventListener("change",function(){
-$("e_date").value = isoToDDMMYYYY(this.value);
-});
-
-function dateToNumber(dateStr){
-if(!dateStr) return 99999999;
-let p = dateStr.split("-");
-if(p.length !== 3) return 99999999;
-return Number(p[2]+p[1].padStart(2,"0")+p[0].padStart(2,"0"));
-}
-
-function clearForm(){
-["date","datePicker","work","place","amount","name","phone1","phone2"].forEach(id=>$(id).value="");
-$("phone2").style.display="none";
-}
-
-function buttonText(btnId,newText,oldText){
-$(btnId).innerText=newText;
-setTimeout(()=>{
-$(btnId).innerText=oldText;
-},1200);
-}
-
-function cleanPhone(phone){
-return String(phone || "").replace(/\s+/g,"").trim();
-}
-
-window.saveData=async()=>{
-let data={
-date:$("date").value.trim(),
-work:$("work").value.trim(),
-place:$("place").value.trim(),
-amount:$("amount").value.trim(),
-name:$("name").value.trim(),
-phone1:$("phone1").value.trim(),
-phone2:$("phone2").value.trim(),
-time: Date.now()
-};
-
-if(!data.name && !data.amount){
-$("saveBtn").innerText="नाम या राशि डालो";
-setTimeout(()=>{$("saveBtn").innerText="💾 Save"},1200);
-return;
-}
-
-await addDoc(colRef,data);
-clearForm();
-buttonText("saveBtn","✅ Saved","💾 Save");
-}
-
-onSnapshot(colRef,snap=>{
-
-let arr=[];
-
-snap.forEach(d=>{
-let x=d.data();
-arr.push({id:d.id,...x});
-});
-
-arr.sort((a,b)=>{
-let d1=dateToNumber(a.date);
-let d2=dateToNumber(b.date);
-
-if(d1===d2){
-return (a.time||0)-(b.time||0);
-}
-return d1-d2;
-});
-
-let html="";
-const lockClass=isActionUnlocked?"":"actionBtnLocked";
-
-arr.forEach(x=>{
-
-let phone1 = x.phone1 || x.phone || "";
-let phone2 = x.phone2 || "";
-
-let phone1Call = cleanPhone(phone1);
-let phone2Call = cleanPhone(phone2);
-
-let callButtons = "";
-
-if(phone1Call){
-callButtons += `<a class="call" href="tel:${phone1Call}">📞 Call</a>`;
-}
-
-if(phone2Call){
-callButtons += `<a class="call" href="tel:${phone2Call}">📞 Call</a>`;
-}
-
-html+=`
-<div class="card">
-
-<div class="top">
-<span class="tag">${x.date||"-"}</span>
-<span class="tag">${x.work||"-"}</span>
-<span class="tag">${x.place||"-"}</span>
-</div>
-
-<div class="amount">${x.amount||"-"}</div>
-
-<div class="row">
-<div class="person">
-<span class="icon">👤</span>
-<div>
-<div>${x.name||"-"}</div>
-<div class="phoneText">${phone1 || "-"}</div>
-${phone2 ? `<div class="phoneText">${phone2}</div>` : ""}
-</div>
-</div>
-
-<div class="callBox">
-${callButtons}
-</div>
-</div>
-
-<div class="action">
-<button class="secActionBtn ${lockClass}" onclick="editData('${x.id}')">✏️</button>
-<button class="secActionBtn ${lockClass}" onclick="openDeletePopup('${x.id}')">🗑️</button>
-</div>
-
-</div>
-`;
-});
-
-$("list").innerHTML=html;
-
-});
-
-window.openDeletePopup=(id)=>{
-if(!isActionUnlocked){
-openPasswordPrompt({type:"delete",id});
-return;
-}
-deleteId=id;
-$("deletePopup").style.display="flex";
-}
-
-window.closeDeletePopup=()=>{
-deleteId=null;
-$("deletePopup").style.display="none";
-}
-
-window.confirmDelete=async()=>{
-if(!isActionUnlocked){
-$("deletePopup").style.display="none";
-openPasswordPrompt({type:"delete",id:deleteId});
-return;
-}
-if(!deleteId) return;
-
-const currentId=deleteId;
-try{
-  // मूल रिकॉर्ड को पढ़कर Trash में कॉपी करें और उसी batch में पुराना रिकॉर्ड हटाएँ।
-  const originalRef=doc(db,"bakaya",currentId);
-  const snap=await getDoc(originalRef);
-
-  if(!snap.exists()){
-    alert("यह रिकॉर्ड पहले से मौजूद नहीं है।");
-    deleteId=null;
-    $("deletePopup").style.display="none";
+  if (!entered) {
+    errEl.textContent = "कृपया पासवर्ड डालें।";
+    errEl.style.display = "block";
     return;
   }
 
-  const batch=writeBatch(db);
-  const trashRef=doc(collection(db,"app_trash"));
-  const recordData=snap.data();
+  btn.disabled = true;
+  btn.textContent = "जाँच हो रही है...";
 
-  batch.set(trashRef,{
-    sourcePage:"bakaya",
-    sourceCollection:"bakaya",
-    sourceId:currentId,
-    recordTitle:recordData.name||"",
-    data:recordData,
-    deletedAt:Date.now()
-  });
-  batch.delete(originalRef);
+  try {
+    const snap = await getDoc(doc(db, "security", "config"));
+    const savedPass = snap.exists() ? String(snap.data().deletePassword || "") : "";
 
-  await batch.commit();
-  deleteId=null;
-  $("deletePopup").style.display="none";
-}catch(error){
-  console.error("Bakaya Trash move error:",error);
-  alert("डेटा Trash में नहीं जा सका। इंटरनेट और Firebase Rules जाँचें।");
-}
-}
+    if (!savedPass) {
+      errEl.textContent = "अभी कोई Password सेट नहीं है। पहले Dashboard → Password से पासवर्ड सेट करें।";
+      errEl.style.display = "block";
+    } else if (entered === savedPass) {
+      isActionUnlocked = true;
+      $("passPopup").style.display = "none";
+      updateSecurityUI();
 
-window.editData=async(id)=>{
-if(!isActionUnlocked){
-openPasswordPrompt({type:"edit",id});
-return;
-}
-
-let snap = await getDoc(doc(db,"bakaya",id));
-
-if(!snap.exists()){
-return;
-}
-
-let x=snap.data();
-
-$("e_date").value=x.date||"";
-$("e_datePicker").value=ddmmyyyyToISO(x.date||"");
-$("e_work").value=x.work||"";
-$("e_place").value=x.place||"";
-$("e_amount").value=x.amount||"";
-$("e_name").value=x.name||"";
-$("e_phone1").value=x.phone1 || x.phone || "";
-$("e_phone2").value=x.phone2 || "";
-
-if(x.phone2){
-$("e_phone2").style.display="block";
-}else{
-$("e_phone2").style.display="none";
+      if (pendingAction) {
+        const act = pendingAction;
+        pendingAction = null;
+        if (act.type === "delete") {
+          deleteId = act.id;
+          $("deletePopup").style.display = "flex";
+        } else if (act.type === "edit") {
+          editData(act.id);
+        }
+      }
+    } else {
+      errEl.textContent = "❌ गलत पासवर्ड!";
+      errEl.style.display = "block";
+    }
+  } catch (err) {
+    console.error(err);
+    errEl.textContent = "त्रुटि हुई: इंटरनेट या Firebase जाँचें।";
+    errEl.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Unlock";
+  }
 }
 
-editId=id;
-$("editPopup").style.display="flex";
+function closePassPopup() {
+  $("passPopup").style.display = "none";
+  pendingAction = null;
+  isActionUnlocked = false;
+  updateSecurityUI();
 }
 
-window.updateData=async()=>{
-if(!isActionUnlocked){
-$("editPopup").style.display="none";
-openPasswordPrompt({type:"edit",id:editId});
-return;
-}
+$("verifyPassBtn").addEventListener("click", verifyDeletePassword);
+$("closePassBtn").addEventListener("click", closePassPopup);
 
-if(!editId) return;
-
-await updateDoc(doc(db,"bakaya",editId),{
-date:$("e_date").value.trim(),
-work:$("e_work").value.trim(),
-place:$("e_place").value.trim(),
-amount:$("e_amount").value.trim(),
-name:$("e_name").value.trim(),
-phone1:$("e_phone1").value.trim(),
-phone2:$("e_phone2").value.trim()
+window.addEventListener("beforeunload", () => {
+  isActionUnlocked = false;
 });
 
-buttonText("updateBtn","✅ Updated","✅ Update");
+window.addEventListener("pagehide", () => {
+  isActionUnlocked = false;
+  updateSecurityUI();
+});
 
-setTimeout(()=>{
-$("editPopup").style.display="none";
-editId=null;
-},700);
+/* =====================================================
+   APP FUNCTIONS
+===================================================== */
+$("phone1").addEventListener("dblclick", () => {
+  $("phone2").style.display = "block";
+  $("phone2").focus();
+});
+
+$("e_phone1").addEventListener("dblclick", () => {
+  $("e_phone2").style.display = "block";
+  $("e_phone2").focus();
+});
+
+function isoToDDMMYYYY(iso) {
+  if (!iso) return "";
+  const p = iso.split("-");
+  if (p.length !== 3) return "";
+  return p[2] + "-" + p[1] + "-" + p[0];
 }
 
-window.closePopup=()=>{
-$("editPopup").style.display="none";
-editId=null;
+function ddmmyyyyToISO(dateStr) {
+  if (!dateStr) return "";
+  const p = dateStr.split("-");
+  if (p.length !== 3) return "";
+  return p[2] + "-" + p[1].padStart(2, "0") + "-" + p[0].padStart(2, "0");
 }
 
-window.printData=()=>window.print();
+$("datePicker").addEventListener("change", function () {
+  $("date").value = isoToDDMMYYYY(this.value);
+});
+
+$("e_datePicker").addEventListener("change", function () {
+  $("e_date").value = isoToDDMMYYYY(this.value);
+});
+
+function dateToNumber(dateStr) {
+  if (!dateStr) return 99999999;
+  const p = dateStr.split("-");
+  if (p.length !== 3) return 99999999;
+  return Number(p[2] + p[1].padStart(2, "0") + p[0].padStart(2, "0"));
+}
+
+function clearForm() {
+  ["date", "datePicker", "work", "place", "amount", "name", "phone1", "phone2"].forEach(
+    (id) => ($(id).value = "")
+  );
+  $("phone2").style.display = "none";
+}
+
+function buttonText(btnId, newText, oldText) {
+  $(btnId).textContent = newText;
+  setTimeout(() => {
+    $(btnId).textContent = oldText;
+  }, 1200);
+}
+
+function cleanPhone(phone) {
+  return String(phone || "").replace(/\s+/g, "").trim();
+}
+
+async function saveData() {
+  const data = {
+    date: $("date").value.trim(),
+    work: $("work").value.trim(),
+    place: $("place").value.trim(),
+    amount: $("amount").value.trim(),
+    name: $("name").value.trim(),
+    phone1: $("phone1").value.trim(),
+    phone2: $("phone2").value.trim(),
+    time: Date.now()
+  };
+
+  if (!data.name && !data.amount) {
+    buttonText("saveBtn", "नाम या राशि डालो", "💾 Save");
+    return;
+  }
+
+  try {
+    await addDoc(colRef, data);
+    clearForm();
+    buttonText("saveBtn", "✅ Saved", "💾 Save");
+  } catch (err) {
+    console.error("Save Error:", err);
+    buttonText("saveBtn", "❌ Error", "💾 Save");
+  }
+}
+
+$("saveBtn").addEventListener("click", saveData);
+$("printBtn").addEventListener("click", () => window.print());
+$("trashBtn").addEventListener("click", () => {
+  location.href = "bakaya_trash.html";
+});
+
+onSnapshot(
+  colRef,
+  (snap) => {
+    const arr = [];
+
+    snap.forEach((d) => {
+      const x = d.data();
+      arr.push({ id: d.id, ...x });
+    });
+
+    arr.sort((a, b) => {
+      const d1 = dateToNumber(a.date);
+      const d2 = dateToNumber(b.date);
+      if (d1 === d2) {
+        return (a.time || 0) - (b.time || 0);
+      }
+      return d1 - d2;
+    });
+
+    let html = "";
+    const lockClass = isActionUnlocked ? "" : "actionBtnLocked";
+
+    arr.forEach((x) => {
+      const phone1 = x.phone1 || x.phone || "";
+      const phone2 = x.phone2 || "";
+
+      const phone1Call = cleanPhone(phone1);
+      const phone2Call = cleanPhone(phone2);
+
+      let callButtons = "";
+      if (phone1Call) {
+        callButtons += `<a class="call" href="tel:${escapeHTML(phone1Call)}">📞 Call</a>`;
+      }
+      if (phone2Call) {
+        callButtons += `<a class="call" href="tel:${escapeHTML(phone2Call)}">📞 Call</a>`;
+      }
+
+      html += `
+      <div class="card">
+        <div class="top">
+          <span class="tag notranslate" translate="no">${escapeHTML(x.date || "-")}</span>
+          <span class="tag">${escapeHTML(x.work || "-")}</span>
+          <span class="tag">${escapeHTML(x.place || "-")}</span>
+        </div>
+
+        <div class="amount">${escapeHTML(x.amount || "-")}</div>
+
+        <div class="row">
+          <div class="person">
+            <span class="icon">👤</span>
+            <div>
+              <div>${escapeHTML(x.name || "-")}</div>
+              <div class="phoneText notranslate" translate="no">${escapeHTML(phone1 || "-")}</div>
+              ${phone2 ? `<div class="phoneText notranslate" translate="no">${escapeHTML(phone2)}</div>` : ""}
+            </div>
+          </div>
+
+          <div class="callBox">
+            ${callButtons}
+          </div>
+        </div>
+
+        <div class="action">
+          <button type="button" class="secActionBtn ${lockClass}" data-action="edit" data-id="${escapeHTML(x.id)}">✏️</button>
+          <button type="button" class="secActionBtn ${lockClass}" data-action="delete" data-id="${escapeHTML(x.id)}">🗑️</button>
+        </div>
+      </div>`;
+    });
+
+    $("list").innerHTML = html;
+  },
+  (err) => {
+    console.error("Snapshot Error:", err);
+  }
+);
+
+$("list").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const id = btn.dataset.id;
+  if (!id) return;
+
+  if (action === "edit") {
+    editData(id);
+  } else if (action === "delete") {
+    openDeletePopup(id);
+  }
+});
+
+function openDeletePopup(id) {
+  if (!isActionUnlocked) {
+    openPasswordPrompt({ type: "delete", id });
+    return;
+  }
+  deleteId = id;
+  $("deletePopup").style.display = "flex";
+}
+
+function closeDeletePopup() {
+  deleteId = null;
+  $("deletePopup").style.display = "none";
+}
+
+async function confirmDelete() {
+  if (!isActionUnlocked) {
+    $("deletePopup").style.display = "none";
+    openPasswordPrompt({ type: "delete", id: deleteId });
+    return;
+  }
+  if (!deleteId) return;
+
+  const currentId = deleteId;
+  try {
+    const originalRef = doc(db, "bakaya", currentId);
+    const snap = await getDoc(originalRef);
+
+    if (!snap.exists()) {
+      alert("यह रिकॉर्ड पहले से मौजूद नहीं है।");
+      deleteId = null;
+      $("deletePopup").style.display = "none";
+      return;
+    }
+
+    const batch = writeBatch(db);
+    const trashRef = doc(collection(db, "app_trash"));
+    const recordData = snap.data();
+
+    batch.set(trashRef, {
+      sourcePage: "bakaya",
+      sourceCollection: "bakaya",
+      sourceId: currentId,
+      recordTitle: recordData.name || "",
+      data: recordData,
+      deletedAt: Date.now()
+    });
+    batch.delete(originalRef);
+
+    await batch.commit();
+    deleteId = null;
+    $("deletePopup").style.display = "none";
+  } catch (error) {
+    console.error("Bakaya Trash move error:", error);
+    alert("डेटा Trash में नहीं जा सका। इंटरनेट और Firebase Rules जाँचें।");
+  }
+}
+
+async function editData(id) {
+  if (!isActionUnlocked) {
+    openPasswordPrompt({ type: "edit", id });
+    return;
+  }
+
+  try {
+    const snap = await getDoc(doc(db, "bakaya", id));
+    if (!snap.exists()) return;
+
+    const x = snap.data();
+
+    $("e_date").value = x.date || "";
+    $("e_datePicker").value = ddmmyyyyToISO(x.date || "");
+    $("e_work").value = x.work || "";
+    $("e_place").value = x.place || "";
+    $("e_amount").value = x.amount || "";
+    $("e_name").value = x.name || "";
+    $("e_phone1").value = x.phone1 || x.phone || "";
+    $("e_phone2").value = x.phone2 || "";
+
+    $("e_phone2").style.display = x.phone2 ? "block" : "none";
+
+    editId = id;
+    $("editPopup").style.display = "flex";
+  } catch (err) {
+    console.error("Edit Load Error:", err);
+  }
+}
+
+async function updateData() {
+  if (!isActionUnlocked) {
+    $("editPopup").style.display = "none";
+    openPasswordPrompt({ type: "edit", id: editId });
+    return;
+  }
+  if (!editId) return;
+
+  try {
+    await updateDoc(doc(db, "bakaya", editId), {
+      date: $("e_date").value.trim(),
+      work: $("e_work").value.trim(),
+      place: $("e_place").value.trim(),
+      amount: $("e_amount").value.trim(),
+      name: $("e_name").value.trim(),
+      phone1: $("e_phone1").value.trim(),
+      phone2: $("e_phone2").value.trim()
+    });
+
+    buttonText("updateBtn", "✅ Updated", "✅ Update");
+
+    setTimeout(() => {
+      $("editPopup").style.display = "none";
+      editId = null;
+    }, 700);
+  } catch (err) {
+    console.error("Update Error:", err);
+    buttonText("updateBtn", "❌ Error", "✅ Update");
+  }
+}
+
+function closePopup() {
+  $("editPopup").style.display = "none";
+  editId = null;
+}
+
+$("confirmDeleteBtn").addEventListener("click", confirmDelete);
+$("cancelDeleteBtn").addEventListener("click", closeDeletePopup);
+$("updateBtn").addEventListener("click", updateData);
+$("closeEditBtn").addEventListener("click", closePopup);
+
+/* AUTO BACK TO ADMIN LOGIN (SECURE LOGOUT) */
+history.pushState(null, "", location.href);
+window.addEventListener("popstate", function () {
+  adminLogout();
+});
 
 updateSecurityUI();
-
 </script>
 
 <script src="pwa.js"></script>
-
-<script>
-/* AUTO BACK TO ADMIN PASSWORD */
-(function(){
-  history.pushState(null, "", location.href);
-
-  window.addEventListener("popstate", function(){
-    localStorage.removeItem("login");
-    location.replace("index.html"); 
-  });
-})();
-</script>
 
 </body>
 </html>
