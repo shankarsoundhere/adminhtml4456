@@ -104,8 +104,7 @@ import {
   auth,
   ADMIN_UID,
   signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
+  signOut
 } from "./firebase.js";
 
 const form = document.getElementById("loginForm");
@@ -126,18 +125,9 @@ function hideError() {
 emailInput.addEventListener("input", hideError);
 passInput.addEventListener("input", hideError);
 
-onAuthStateChanged(auth, async (user) => {
-  if (user && user.uid === ADMIN_UID) {
-    sessionStorage.setItem("login", "true");
-    location.replace("dashboard.html");
-  } else if (user) {
-    try {
-      await signOut(auth);
-    } catch (e) {
-      console.error(e);
-    }
-  }
-});
+// Login पेज खुलते ही पुराना session साफ कर दें ताकि हमेशा ID/Password माँगे
+sessionStorage.removeItem("login");
+sessionStorage.removeItem("shankar_admin_verified");
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
