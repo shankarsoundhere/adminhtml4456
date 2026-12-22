@@ -4,169 +4,497 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>डायरी हिसाब Trash</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#28a745">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
 <style>
-body{font-family:Arial;background:#dcdde1;padding:10px;margin:0}
-.container{max-width:500px;margin:auto}
-h2{text-align:center}
-.box{background:#f1f2f6;padding:12px;margin:12px 0;border-radius:15px;box-shadow:0 4px 8px rgba(0,0,0,.1)}
-.bottom{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.nameBox{font-size:14px;font-weight:bold;line-height:1.2}
-.detail{margin-top:8px;font-size:13px;word-break:break-word}
-.noteItem{display:flex;align-items:flex-start;margin:4px 0}
-.bullet{margin-right:6px;font-weight:bold}
-.noteText{white-space:pre-wrap}
-.innerGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%}
-.innerGrid span{font-size:12px;line-height:1.4}
-.number{font-size:12px;color:#555;margin-top:4px}
-.action{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.smallBtn{padding:7px 10px;font-size:12px;border-radius:20px;color:white;border:none;width:auto;margin:0}
-.restore{background:#0984e3}.del{background:#d63031}
-.call{background:#28a745;text-decoration:none;color:white;padding:7px 10px;font-size:12px;border-radius:20px}
-.deleteModeBar{display:flex;align-items:center;justify-content:space-between;background:#fff3cd;border:1px solid #ffeeba;padding:10px 14px;border-radius:12px;margin:10px 0;font-size:14px;font-weight:bold;color:#856404}
-.deleteModeBar.unlocked{background:#f8d7da;border-color:#f5c6cb;color:#721c24}
-.deleteModeLabel{display:flex;align-items:center;gap:8px;cursor:pointer;margin:0}
-.deleteModeLabel input{width:18px;height:18px;margin:0}
-.actionBtnLocked{opacity:.45}
-input,select,button{width:100%;padding:12px;margin:6px 0;font-size:15px;box-sizing:border-box;border-radius:8px;border:1px solid #aaa}
-button{border:none;background:#28a745;color:white;font-weight:bold;cursor:pointer}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;padding:15px}
-.modal-content{background:white;width:100%;max-width:380px;margin:100px auto;padding:18px;border-radius:14px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.2)}
-.modal-actions{display:flex;gap:8px;margin-top:10px}
-.modal-actions button{flex:1;margin:0}
-.blueBtn{background:#0984e3}.redBtn{background:#d63031}
-.meta{font-size:11px;color:#666;margin-top:6px}
-.empty{text-align:center;color:#666;padding:20px}
+body {
+  font-family: Arial, sans-serif;
+  background: #dcdde1;
+  padding: 10px;
+  margin: 0;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+}
+h2 {
+  text-align: center;
+}
+.box {
+  background: #f1f2f6;
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, .1);
+}
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+}
+.nameBox {
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.2;
+}
+.detail {
+  margin-top: 8px;
+  font-size: 13px;
+  word-break: break-word;
+}
+.noteItem {
+  display: flex;
+  align-items: flex-start;
+  margin: 4px 0;
+}
+.bullet {
+  margin-right: 6px;
+  font-weight: bold;
+}
+.noteText {
+  white-space: pre-wrap;
+}
+.innerGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  width: 100%;
+}
+.innerGrid span {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.number {
+  font-size: 12px;
+  color: #555;
+  margin-top: 4px;
+}
+.action {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.smallBtn {
+  padding: 7px 10px;
+  font-size: 12px;
+  border-radius: 20px;
+  color: white;
+  border: none;
+  width: auto;
+  margin: 0;
+}
+.restore { background: #0984e3; }
+.del { background: #d63031; }
+.call {
+  background: #28a745;
+  text-decoration: none;
+  color: white;
+  padding: 7px 10px;
+  font-size: 12px;
+  border-radius: 20px;
+}
+.deleteModeBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff3cd;
+  border: 1px solid #ffeeba;
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin: 10px 0;
+  font-size: 14px;
+  font-weight: bold;
+  color: #856404;
+}
+.deleteModeBar.unlocked {
+  background: #f8d7da;
+  border-color: #f5c6cb;
+  color: #721c24;
+}
+.deleteModeLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  margin: 0;
+}
+.deleteModeLabel input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+}
+.actionBtnLocked {
+  opacity: .45;
+}
+input, select, button {
+  width: 100%;
+  padding: 12px;
+  margin: 6px 0;
+  font-size: 15px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid #aaa;
+}
+button {
+  border: none;
+  background: #28a745;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .5);
+  z-index: 9999;
+  padding: 15px;
+}
+.modal-content {
+  background: white;
+  width: 100%;
+  max-width: 380px;
+  margin: 100px auto;
+  padding: 18px;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+}
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.modal-actions button {
+  flex: 1;
+  margin: 0;
+}
+.blueBtn { background: #0984e3; }
+.redBtn { background: #d63031; }
+.meta {
+  font-size: 11px;
+  color: #666;
+  margin-top: 6px;
+}
+.empty {
+  text-align: center;
+  color: #666;
+  padding: 20px;
+}
 </style>
 </head>
 <body>
+
 <div class="container">
-<h2>🗑️ डायरी हिसाब Trash</h2>
-<button onclick="location.href='abakya.html'">⬅️ वापस डायरी हिसाब</button>
-<div class="deleteModeBar" id="deleteModeBar">
-<label class="deleteModeLabel"><input type="checkbox" id="commonDeleteCheck"><span>Common Restore / Permanent Delete Mode</span></label>
-<span id="deleteModeStatus">🔒 OFF</span>
-</div>
-<select id="personFilter"><option value="">सभी नाम</option></select>
-<div id="trashList"></div>
+  <h2>🗑️ डायरी हिसाब Trash</h2>
+  <button type="button" id="backBtn">⬅️ वापस डायरी हिसाब</button>
+
+  <div class="deleteModeBar" id="deleteModeBar">
+    <label class="deleteModeLabel">
+      <input type="checkbox" id="commonDeleteCheck">
+      <span>Common Restore / Permanent Delete Mode</span>
+    </label>
+    <span id="deleteModeStatus" class="notranslate" translate="no">🔒 OFF</span>
+  </div>
+
+  <select id="personFilter">
+    <option value="">सभी नाम</option>
+  </select>
+
+  <div id="trashList"></div>
 </div>
 
-<div class="modal" id="passModal"><div class="modal-content">
-<h3>🔐 Security Password</h3>
-<p style="font-size:14px;color:#444">Restore / Permanent Delete चालू करने के लिए पासवर्ड डालें:</p>
-<input type="password" id="deletePassInput" placeholder="पासवर्ड डालें" autocomplete="off">
-<p id="passErrorMsg" style="color:#d63031;font-size:13px;display:none"></p>
-<div class="modal-actions">
-<button class="blueBtn" id="verifyPassBtn" onclick="verifyDeletePassword()">Unlock</button>
-<button class="redBtn" onclick="closePassModal()">Cancel</button>
-</div></div></div>
+<div class="modal" id="passModal">
+  <div class="modal-content">
+    <h3>🔐 Security Password</h3>
+    <p style="font-size:14px;color:#444">Restore / Permanent Delete चालू करने के लिए पासवर्ड डालें:</p>
+    <input type="password" id="deletePassInput" class="notranslate" translate="no" placeholder="पासवर्ड डालें" autocomplete="off">
+    <p id="passErrorMsg" style="color:#d63031;font-size:13px;display:none"></p>
+    <div class="modal-actions">
+      <button type="button" class="blueBtn" id="verifyPassBtn">Unlock</button>
+      <button type="button" class="redBtn" id="closePassBtn">Cancel</button>
+    </div>
+  </div>
+</div>
 
 <script type="module">
-import {db,collection,onSnapshot,doc,getDoc,writeBatch,deleteDoc,setDoc} from "./firebase.js";
-const $=id=>document.getElementById(id);
-const trashRef=collection(db,"app_trash");
-let allTrash=[],isActionUnlocked=false,pendingAction=null;
+import "./admin-guard.js";
+import {
+  db,
+  collection,
+  onSnapshot,
+  doc,
+  getDoc,
+  writeBatch,
+  deleteDoc
+} from "./firebase.js";
 
-function updateSecurityUI(){
- $("commonDeleteCheck").checked=isActionUnlocked;
- $("deleteModeBar").classList.toggle("unlocked",isActionUnlocked);
- $("deleteModeStatus").textContent=isActionUnlocked?"🔓 ON":"🔒 OFF";
- document.querySelectorAll(".secureAction").forEach(b=>b.classList.toggle("actionBtnLocked",!isActionUnlocked));
-}
-function openPasswordPrompt(action=null){
- pendingAction=action;$("deletePassInput").value="";$("passErrorMsg").style.display="none";$("passModal").style.display="block";
- setTimeout(()=>$("deletePassInput").focus(),100);
-}
-$("commonDeleteCheck").addEventListener("change",function(){
- if(this.checked){this.checked=false;openPasswordPrompt(null);}
- else{isActionUnlocked=false;pendingAction=null;updateSecurityUI();}
+const $ = (id) => document.getElementById(id);
+const trashRef = collection(db, "app_trash");
+
+let allTrash = [];
+let isActionUnlocked = false;
+let pendingAction = null;
+
+$("backBtn").addEventListener("click", () => {
+  location.href = "abakya.html";
 });
-$("deletePassInput").addEventListener("keypress",e=>{if(e.key==="Enter")verifyDeletePassword();});
-window.verifyDeletePassword=async function(){
- const entered=$("deletePassInput").value.trim(),err=$("passErrorMsg"),btn=$("verifyPassBtn");
- if(!entered){err.textContent="कृपया पासवर्ड डालें।";err.style.display="block";return;}
- btn.disabled=true;btn.textContent="जाँच हो रही है...";
- try{
-  const snap=await getDoc(doc(db,"security","config"));
-  const saved=snap.exists()?String(snap.data().deletePassword||""):"";
-  if(!saved){err.textContent="पहले Dashboard → Password से पासवर्ड सेट करें।";err.style.display="block";}
-  else if(entered===saved){
-   isActionUnlocked=true;$("passModal").style.display="none";updateSecurityUI();
-   const act=pendingAction;pendingAction=null;
-   if(act&&act.id){if(act.type==="restore")restoreRecord(act.id);if(act.type==="permanent")permanentDelete(act.id);}
-  }else{err.textContent="❌ गलत पासवर्ड!";err.style.display="block";}
- }catch(e){console.error(e);err.textContent="Firebase जाँचें।";err.style.display="block";}
- finally{btn.disabled=false;btn.textContent="Unlock";}
-};
-window.closePassModal=function(){$("passModal").style.display="none";pendingAction=null;isActionUnlocked=false;updateSecurityUI();};
-window.addEventListener("beforeunload",()=>isActionUnlocked=false);
-window.addEventListener("pagehide",()=>{isActionUnlocked=false;updateSecurityUI();});
 
-function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");}
-function cleanPhone(v){return String(v||"").replace(/\s+/g,"").trim();}
-function notesFor(x){
- if(Array.isArray(x.notes)&&x.notes.length)return x.notes;
- if(x.amount)return String(x.amount).split("\n\n").filter(t=>t.trim());
- return [];
+function updateSecurityUI() {
+  $("commonDeleteCheck").checked = isActionUnlocked;
+  $("deleteModeBar").classList.toggle("unlocked", isActionUnlocked);
+  $("deleteModeStatus").textContent = isActionUnlocked ? "🔓 ON" : "🔒 OFF";
+  document.querySelectorAll(".secureAction").forEach((b) =>
+    b.classList.toggle("actionBtnLocked", !isActionUnlocked)
+  );
 }
-function noteHTML(note){
- const lines=String(note).split("\n").map(t=>t.trim()).filter(Boolean);
- if(lines.length<=1)return `<div class="noteItem"><span class="bullet">•</span><span class="noteText">${esc(note)}</span></div>`;
- return `<div class="noteItem"><span class="bullet">•</span><div class="innerGrid">${lines.map(t=>`<span>${esc(t)}</span>`).join("")}</div></div>`;
+
+function openPasswordPrompt(action = null) {
+  pendingAction = action;
+  $("deletePassInput").value = "";
+  $("passErrorMsg").style.display = "none";
+  $("passModal").style.display = "block";
+  setTimeout(() => $("deletePassInput").focus(), 100);
 }
-function render(){
- const filter=$("personFilter").value;
- const rows=allTrash.filter(t=>!filter||(t.data?.name||t.recordTitle||"")===filter);
- let html="";
- rows.forEach(t=>{
-  const x=t.data||{},p1=cleanPhone(x.phone1),p2=cleanPhone(x.phone2);
-  const detail=notesFor(x).map(noteHTML).join("")||"-";
-  const calls=(p1?`<a href="tel:${esc(p1)}" class="call">📞 Call</a>`:"")+(p2?`<a href="tel:${esc(p2)}" class="call">📞 Call</a>`:"");
-  html+=`<div class="box">
-   <div class="bottom"><div class="nameBox">👤 ${esc(x.name||t.recordTitle||"-")}
-   <div class="number">${p1? "📞 "+esc(p1):""}${p2?"<br>📞 "+esc(p2):""}</div></div>
-   <div class="action">${calls}
-   <button class="smallBtn restore secureAction" onclick="requestAction('restore','${esc(t.id)}')">Restore</button>
-   <button class="smallBtn del secureAction" onclick="requestAction('permanent','${esc(t.id)}')">Permanent Delete</button></div></div>
-   <div class="detail">${detail}</div>
-   <div class="meta">डिलीट: ${t.deletedAt?new Date(t.deletedAt).toLocaleString("hi-IN"):"पुराना रिकॉर्ड"}</div>
-  </div>`;
- });
- $("trashList").innerHTML=html||'<div class="empty">इस नाम का कोई Trash रिकॉर्ड नहीं है।</div>';
- updateSecurityUI();
+
+$("commonDeleteCheck").addEventListener("change", function () {
+  if (this.checked) {
+    this.checked = false;
+    openPasswordPrompt(null);
+  } else {
+    isActionUnlocked = false;
+    pendingAction = null;
+    updateSecurityUI();
+  }
+});
+
+$("deletePassInput").addEventListener("keypress", (e) => {
+  if (e.key === "Enter") verifyDeletePassword();
+});
+
+async function verifyDeletePassword() {
+  const entered = $("deletePassInput").value.trim();
+  const err = $("passErrorMsg");
+  const btn = $("verifyPassBtn");
+
+  if (!entered) {
+    err.textContent = "कृपया पासवर्ड डालें।";
+    err.style.display = "block";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "जाँच हो रही है...";
+
+  try {
+    const snap = await getDoc(doc(db, "security", "config"));
+    const saved = snap.exists() ? String(snap.data().deletePassword || "") : "";
+
+    if (!saved) {
+      err.textContent = "पहले Dashboard → Password से पासवर्ड सेट करें।";
+      err.style.display = "block";
+    } else if (entered === saved) {
+      isActionUnlocked = true;
+      $("passModal").style.display = "none";
+      updateSecurityUI();
+
+      const act = pendingAction;
+      pendingAction = null;
+      if (act && act.id) {
+        if (act.type === "restore") restoreRecord(act.id);
+        if (act.type === "permanent") permanentDelete(act.id);
+      }
+    } else {
+      err.textContent = "❌ गलत पासवर्ड!";
+      err.style.display = "block";
+    }
+  } catch (e) {
+    console.error(e);
+    err.textContent = "Firebase जाँचें।";
+    err.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Unlock";
+  }
 }
-window.requestAction=function(type,id){
- if(!isActionUnlocked){openPasswordPrompt({type,id});return;}
- if(type==="restore")restoreRecord(id);else permanentDelete(id);
-};
-async function restoreRecord(id){
- const t=allTrash.find(v=>v.id===id);if(!t)return;
- if(t.sourceCollection!=="tdm"||!t.sourceId||!t.data){alert("यह रिकॉर्ड Restore नहीं किया जा सकता।");return;}
- try{
-  const batch=writeBatch(db);
-  batch.set(doc(db,"tdm",t.sourceId),t.data);
-  batch.delete(doc(db,"app_trash",id));
-  await batch.commit();
- }catch(e){console.error(e);alert("Restore नहीं हुआ। Firebase जाँचें।");}
+
+function closePassModal() {
+  $("passModal").style.display = "none";
+  pendingAction = null;
+  isActionUnlocked = false;
+  updateSecurityUI();
 }
-async function permanentDelete(id){
- if(!confirm("क्या इस रिकॉर्ड को हमेशा के लिए Delete करना चाहते हैं?"))return;
- try{await deleteDoc(doc(db,"app_trash",id));}
- catch(e){console.error(e);alert("Delete नहीं हुआ। Firebase जाँचें।");}
+
+$("verifyPassBtn").addEventListener("click", verifyDeletePassword);
+$("closePassBtn").addEventListener("click", closePassModal);
+
+window.addEventListener("beforeunload", () => {
+  isActionUnlocked = false;
+});
+window.addEventListener("pagehide", () => {
+  isActionUnlocked = false;
+  updateSecurityUI();
+});
+
+function esc(v) {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
 }
-$("personFilter").addEventListener("change",render);
-onSnapshot(trashRef,snap=>{
- allTrash=[];
- snap.forEach(d=>{const x=d.data();if(x.sourceCollection==="tdm")allTrash.push({id:d.id,...x});});
- allTrash.sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0));
- const selected=$("personFilter").value;
- const names=[...new Set(allTrash.map(t=>t.data?.name||t.recordTitle||"").filter(Boolean))].sort((a,b)=>a.localeCompare(b,"hi"));
- $("personFilter").innerHTML='<option value="">सभी नाम</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
- if(names.includes(selected))$("personFilter").value=selected;
- render();
-},err=>{console.error(err);$("trashList").innerHTML='<div class="empty">Trash लोड नहीं हुआ। Firebase जाँचें।</div>';});
+
+function cleanPhone(v) {
+  return String(v || "").replace(/\s+/g, "").trim();
+}
+
+function notesFor(x) {
+  if (Array.isArray(x.notes) && x.notes.length) return x.notes;
+  if (x.amount) return String(x.amount).split("\n\n").filter((t) => t.trim());
+  return [];
+}
+
+function noteHTML(note) {
+  const lines = String(note)
+    .split("\n")
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+  if (lines.length <= 1) {
+    return `<div class="noteItem"><span class="bullet">•</span><span class="noteText">${esc(note)}</span></div>`;
+  }
+  return `<div class="noteItem"><span class="bullet">•</span><div class="innerGrid">${lines.map((t) => `<span>${esc(t)}</span>`).join("")}</div></div>`;
+}
+
+function render() {
+  const filter = $("personFilter").value;
+  const rows = allTrash.filter(
+    (t) => !filter || (t.data?.name || t.recordTitle || "") === filter
+  );
+
+  let html = "";
+  rows.forEach((t) => {
+    const x = t.data || {};
+    const p1 = cleanPhone(x.phone1);
+    const p2 = cleanPhone(x.phone2);
+    const detail = notesFor(x).map(noteHTML).join("") || "-";
+    const calls =
+      (p1 ? `<a href="tel:${esc(p1)}" class="call">📞 Call</a>` : "") +
+      (p2 ? `<a href="tel:${esc(p2)}" class="call">📞 Call</a>` : "");
+    const deletedText = t.deletedAt
+      ? `<span class="notranslate" translate="no">${esc(new Date(t.deletedAt).toLocaleString("hi-IN"))}</span>`
+      : "पुराना रिकॉर्ड";
+
+    html += `<div class="box">
+      <div class="bottom">
+        <div class="nameBox">👤 ${esc(x.name || t.recordTitle || "-")}
+          <div class="number notranslate" translate="no">${p1 ? "📞 " + esc(p1) : ""}${p2 ? "<br>📞 " + esc(p2) : ""}</div>
+        </div>
+        <div class="action">${calls}
+          <button type="button" class="smallBtn restore secureAction" data-action="restore" data-id="${esc(t.id)}">Restore</button>
+          <button type="button" class="smallBtn del secureAction" data-action="permanent" data-id="${esc(t.id)}">Permanent Delete</button>
+        </div>
+      </div>
+      <div class="detail">${detail}</div>
+      <div class="meta">डिलीट: ${deletedText}</div>
+    </div>`;
+  });
+
+  $("trashList").innerHTML =
+    html || '<div class="empty">इस नाम का कोई Trash रिकॉर्ड नहीं है।</div>';
+  updateSecurityUI();
+}
+
+$("trashList").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn) return;
+  const type = btn.dataset.action;
+  const id = btn.dataset.id;
+  if (!id) return;
+
+  if (!isActionUnlocked) {
+    openPasswordPrompt({ type, id });
+    return;
+  }
+  if (type === "restore") restoreRecord(id);
+  else if (type === "permanent") permanentDelete(id);
+});
+
+async function restoreRecord(id) {
+  const t = allTrash.find((v) => v.id === id);
+  if (!t) return;
+  if (t.sourceCollection !== "tdm" || !t.sourceId || !t.data) {
+    alert("यह रिकॉर्ड Restore नहीं किया जा सकता।");
+    return;
+  }
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, "tdm", t.sourceId), t.data);
+    batch.delete(doc(db, "app_trash", id));
+    await batch.commit();
+  } catch (e) {
+    console.error(e);
+    alert("Restore नहीं हुआ। Firebase जाँचें।");
+  }
+}
+
+async function permanentDelete(id) {
+  if (!confirm("क्या इस रिकॉर्ड को हमेशा के लिए Delete करना चाहते हैं?")) return;
+  try {
+    await deleteDoc(doc(db, "app_trash", id));
+  } catch (e) {
+    console.error(e);
+    alert("Delete नहीं हुआ। Firebase जाँचें।");
+  }
+}
+
+$("personFilter").addEventListener("change", render);
+
+onSnapshot(
+  trashRef,
+  (snap) => {
+    allTrash = [];
+    snap.forEach((d) => {
+      const x = d.data();
+      if (x.sourceCollection === "tdm") {
+        allTrash.push({ id: d.id, ...x });
+      }
+    });
+    allTrash.sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
+
+    const selected = $("personFilter").value;
+    const names = [
+      ...new Set(
+        allTrash.map((t) => t.data?.name || t.recordTitle || "").filter(Boolean)
+      )
+    ].sort((a, b) => a.localeCompare(b, "hi"));
+
+    $("personFilter").innerHTML =
+      '<option value="">सभी नाम</option>' +
+      names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+
+    if (names.includes(selected)) $("personFilter").value = selected;
+    render();
+  },
+  (err) => {
+    console.error(err);
+    $("trashList").innerHTML =
+      '<div class="empty">Trash लोड नहीं हुआ। Firebase जाँचें।</div>';
+  }
+);
+
 updateSecurityUI();
-// Page-open security prompt; restore/permanent delete remain locked until verified.
-window.addEventListener("load",()=>openPasswordPrompt(null),{once:true});
+openPasswordPrompt(null);
 </script>
+
+<script src="pwa.js"></script>
 </body>
 </html>
