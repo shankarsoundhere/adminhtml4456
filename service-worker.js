@@ -42,26 +42,9 @@ function offlinePage() {
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <title>Offline</title>
       <style>
-        body {
-          margin:0;
-          height:100vh;
-          display:flex;
-          align-items:center;
-          justify-content:center;
-          text-align:center;
-          font-family:Arial,sans-serif;
-          background:#f1f3f6;
-        }
-        h2 { color:#222; }
-        button {
-          padding:10px 18px;
-          font-size:15px;
-          border:0;
-          border-radius:6px;
-          background:#28a745;
-          color:#fff;
-          cursor:pointer;
-        }
+        body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Arial,sans-serif;background:#f1f3f6}
+        h2{color:#222}
+        button{padding:10px 18px;font-size:15px;border:0;border-radius:6px;background:#28a745;color:#fff;cursor:pointer}
       </style>
     </head>
     <body>
@@ -73,9 +56,7 @@ function offlinePage() {
       </div>
     </body>
     </html>`,
-    {
-      headers: { "Content-Type": "text/html; charset=UTF-8" }
-    }
+    { headers: { "Content-Type": "text/html; charset=UTF-8" } }
   );
 }
 
@@ -87,10 +68,7 @@ self.addEventListener("install", (event) => {
           const fullUrl = new URL(file, BASE).href;
           const res = await fetch(new Request(fullUrl, { cache: "reload" }));
           if (res && res.ok) {
-            await cache.put(
-              new URL(fullUrl).origin + new URL(fullUrl).pathname,
-              res
-            );
+            await cache.put(new URL(fullUrl).origin + new URL(fullUrl).pathname, res);
           }
         })
       );
@@ -101,19 +79,13 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys.map((key) => {
-            if (key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME) {
-              return caches.delete(key);
-            }
-            return null;
-          })
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.map((key) =>
+          key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME ? caches.delete(key) : null
         )
       )
-      .then(() => self.clients.claim())
+    ).then(() => self.clients.claim())
   );
 });
 
@@ -138,7 +110,6 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Firebase JS SDK v10.7.0 की स्थिर फाइलें कैश करें (लाइव डेटा नहीं)
   const isFirebaseSdk =
     url.origin === "https://www.gstatic.com" &&
     url.pathname.startsWith("/firebasejs/10.7.0/");
@@ -146,9 +117,8 @@ self.addEventListener("fetch", (event) => {
   if (isFirebaseSdk) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(reqOrKey(request));
+        const cached = await cache.match(request);
         if (cached) return cached;
-
         try {
           const res = await fetch(request);
           if (res && res.ok && res.type === "cors") {
@@ -163,7 +133,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // केवल अपने Admin फोल्डर की फाइलें (Firestore, Auth और Translate सीधे नेटवर्क से)
   if (url.origin !== self.location.origin) return;
   if (!request.url.startsWith(self.registration.scope)) return;
 
@@ -179,15 +148,10 @@ self.addEventListener("fetch", (event) => {
         const cached =
           (await cache.match(key)) ||
           (await cache.match(request, { ignoreSearch: true }));
-
         if (cached) return cached;
 
         const fresh = await networkUpdate;
-        return (
-          fresh ||
-          (await cache.match(new URL("./index.html", BASE).href)) ||
-          offlinePage()
-        );
+        return fresh || (await cache.match(new URL("./index.html", BASE).href)) || offlinePage();
       })()
     );
     return;
@@ -199,12 +163,10 @@ self.addEventListener("fetch", (event) => {
       const cached =
         (await cache.match(key)) ||
         (await cache.match(request, { ignoreSearch: true }));
-
       if (cached) {
         event.waitUntil(updateCache(request).catch(() => undefined));
         return cached;
       }
-
       try {
         return await updateCache(request);
       } catch {
@@ -213,7 +175,3 @@ self.addEventListener("fetch", (event) => {
     })()
   );
 });
-
-function reqOrKey(request) {
-  return request;
-}
