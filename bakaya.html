@@ -75,22 +75,29 @@ button {
   margin-bottom: 4px;
 }
 
+.topLink {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.topLink:active,
+.topLink:focus,
+.topLink:visited {
+  text-decoration: none;
+  color: inherit;
+  outline: none;
+  background: transparent;
+}
+
 .tag {
   background: #dfe4ea;
   padding: 3px 8px;
   border-radius: 8px;
   font-size: 13px;
   font-weight: bold;
-}
-
-a.tag {
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-}
-
-a.tag:hover {
-  background: #ced6e0;
 }
 
 .amount {
@@ -627,21 +634,19 @@ onSnapshot(
         ? (/^https?:\/\//i.test(safeLink) ? safeLink : "https://" + safeLink)
         : "";
 
-      const renderTag = (text, extraClass = "") => {
-        const label = escapeHTML(text || "-");
-        if (validLink) {
-          return `<a class="tag ${extraClass}" href="${escapeHTML(validLink)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-        }
-        return `<span class="tag ${extraClass}">${label}</span>`;
-      };
+      const topTagsHTML = `
+        <span class="tag notranslate" translate="no">${escapeHTML(x.date || "-")}</span>
+        <span class="tag">${escapeHTML(x.work || "-")}</span>
+        <span class="tag">${escapeHTML(x.place || "-")}</span>
+      `;
+
+      const topRowHTML = validLink
+        ? `<a class="top topLink" href="${escapeHTML(validLink)}" target="_blank" rel="noopener noreferrer">${topTagsHTML}</a>`
+        : `<div class="top">${topTagsHTML}</div>`;
 
       html += `
       <div class="card">
-        <div class="top">
-          ${renderTag(x.date, "notranslate")}
-          ${renderTag(x.work)}
-          ${renderTag(x.place)}
-        </div>
+        ${topRowHTML}
 
         <div class="amount">${escapeHTML(x.amount || "-")}</div>
 
