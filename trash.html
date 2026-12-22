@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -205,7 +204,7 @@ th,td{font-size:11px;padding:6px 2px}
 style="width:17px;height:17px;vertical-align:middle;">
 Common Edit / Delete Mode
 </label>
-<span id="modeStatus">🔒 OFF</span>
+<span id="modeStatus" class="notranslate" translate="no">🔒 OFF</span>
 </div>
 
 <div style="overflow-x:auto">
@@ -235,15 +234,15 @@ Common Edit / Delete Mode
 <h3>Security Password</h3>
 <p>आगे बढ़ने के लिए Password डालें।</p>
 
-<input type="password" id="passInput"
+<input type="password" id="passInput" class="notranslate" translate="no"
 placeholder="Password डालें" autocomplete="off">
 
 <p id="passError" style="color:red"></p>
 
-<button class="popupBtn blue" id="verifyBtn"
+<button type="button" class="popupBtn blue" id="verifyBtn"
 onclick="verifyPassword()">Unlock</button>
 
-<button class="popupBtn gray"
+<button type="button" class="popupBtn gray"
 onclick="closePassword()">Cancel</button>
 </div>
 </div>
@@ -255,11 +254,11 @@ onclick="closePassword()">Cancel</button>
 <h3 id="confirmTitle">क्या आप निश्चित हैं?</h3>
 <p id="confirmMessage"></p>
 
-<button class="popupBtn red" id="confirmYes">
+<button type="button" class="popupBtn red" id="confirmYes">
 हाँ, आगे बढ़ें
 </button>
 
-<button class="popupBtn gray" id="confirmNo">
+<button type="button" class="popupBtn gray" id="confirmNo">
 Cancel
 </button>
 </div>
@@ -271,14 +270,14 @@ Cancel
 <div class="popupIcon" id="messageIcon">✅</div>
 <h3 id="messageTitle">Success</h3>
 <p id="messageText"></p>
-<button class="popupBtn blue" onclick="closeMessage()">OK</button>
+<button type="button" class="popupBtn blue" onclick="closeMessage()">OK</button>
 </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script type="module">
-
+import "./admin-guard.js";
 import {
 db,
 collection,
@@ -466,6 +465,7 @@ securityUI();
 /* PAGE CLOSE SECURITY */
 window.addEventListener("pagehide",()=>{
 unlocked=false;
+securityUI();
 });
 
 /* SAFE HTML */
@@ -526,16 +526,16 @@ return;
 $("tbody").innerHTML=arr.map(x=>`
 <tr>
 <td>${escapeHTML(pageName(x.sourcePage))}</td>
-<td>${escapeHTML(x.date)}</td>
+<td class="notranslate" translate="no">${escapeHTML(x.date)}</td>
 <td>${escapeHTML(x.work)}</td>
 <td>${escapeHTML(x.place)}</td>
 <td>
-<button class="actionBtn restoreBtn secBtn"
+<button type="button" class="actionBtn restoreBtn secBtn"
 data-action="restore" data-id="${escapeHTML(x.id)}">
 ↩️ Undo
 </button>
 
-<button class="actionBtn deleteBtn secBtn"
+<button type="button" class="actionBtn deleteBtn secBtn"
 data-action="permanent" data-id="${escapeHTML(x.id)}">
 🗑️ Delete
 </button>
