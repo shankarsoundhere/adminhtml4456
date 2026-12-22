@@ -271,6 +271,7 @@ button {
   <input id="work" placeholder="काम">
   <input id="place" placeholder="जगह">
   <input id="amount" placeholder="बकाया राशि">
+  <input id="link" class="notranslate" translate="no" placeholder="Google Drive Link">
   <input id="name" placeholder="नाम">
   <input id="phone1" class="notranslate" translate="no" placeholder="मोबाइल नंबर">
   <input id="phone2" class="notranslate" translate="no" placeholder="मोबाइल नंबर">
@@ -308,6 +309,7 @@ button {
     <input id="e_work" placeholder="काम">
     <input id="e_place" placeholder="जगह">
     <input id="e_amount" placeholder="बकाया राशि">
+    <input id="e_link" class="notranslate" translate="no" placeholder="Google Drive Link">
     <input id="e_name" placeholder="नाम">
     <input id="e_phone1" class="notranslate" translate="no" placeholder="मोबाइल नंबर 1 - दूसरा नंबर डालने के लिए double click करें">
     <input id="e_phone2" class="notranslate" translate="no" placeholder="मोबाइल नंबर 2">
@@ -522,7 +524,7 @@ function dateToNumber(dateStr) {
 }
 
 function clearForm() {
-  ["date", "datePicker", "work", "place", "amount", "name", "phone1", "phone2"].forEach(
+  ["date", "datePicker", "work", "place", "amount", "link", "name", "phone1", "phone2"].forEach(
     (id) => ($(id).value = "")
   );
   $("phone2").style.display = "none";
@@ -545,6 +547,7 @@ async function saveData() {
     work: $("work").value.trim(),
     place: $("place").value.trim(),
     amount: $("amount").value.trim(),
+    link: $("link").value.trim(),
     name: $("name").value.trim(),
     phone1: $("phone1").value.trim(),
     phone2: $("phone2").value.trim(),
@@ -736,6 +739,7 @@ async function editData(id) {
     $("e_work").value = x.work || "";
     $("e_place").value = x.place || "";
     $("e_amount").value = x.amount || "";
+    $("e_link").value = x.link || "";
     $("e_name").value = x.name || "";
     $("e_phone1").value = x.phone1 || x.phone || "";
     $("e_phone2").value = x.phone2 || "";
@@ -763,6 +767,7 @@ async function updateData() {
       work: $("e_work").value.trim(),
       place: $("e_place").value.trim(),
       amount: $("e_amount").value.trim(),
+      link: $("e_link").value.trim(),
       name: $("e_name").value.trim(),
       phone1: $("e_phone1").value.trim(),
       phone2: $("e_phone2").value.trim()
