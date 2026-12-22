@@ -5,6 +5,8 @@ import {
   signOut
 } from "./firebase.js";
 
+const SESSION_KEY = "shankar_admin_verified";
+
 function hidePageSilently() {
   document.documentElement.style.visibility = "hidden";
 }
@@ -13,7 +15,10 @@ function showPage() {
   document.documentElement.style.visibility = "";
 }
 
-hidePageSilently();
+// Agar is session mein pehle verify nahi hua hai, tabhi page chhupayein
+if (sessionStorage.getItem(SESSION_KEY) !== ADMIN_UID) {
+  hidePageSilently();
+}
 
 let inPopstate = false;
 window.addEventListener(
@@ -34,6 +39,7 @@ const adminReady = new Promise((resolve) => {
   onAuthStateChanged(auth, async (user) => {
     if (user && user.uid === ADMIN_UID) {
       currentAdmin = user;
+      sessionStorage.setItem(SESSION_KEY, ADMIN_UID);
       showPage();
 
       if (!resolved) {
@@ -44,6 +50,7 @@ const adminReady = new Promise((resolve) => {
     }
 
     hidePageSilently();
+    sessionStorage.removeItem(SESSION_KEY);
 
     if (user) {
       try {
@@ -78,6 +85,7 @@ async function adminLogout(forceLogout = false) {
   }
 
   hidePageSilently();
+  sessionStorage.removeItem(SESSION_KEY);
 
   try {
     await signOut(auth);
