@@ -15,6 +15,18 @@ function showPage() {
 
 hidePageSilently();
 
+let inPopstate = false;
+window.addEventListener(
+  "popstate",
+  () => {
+    inPopstate = true;
+    setTimeout(() => {
+      inPopstate = false;
+    }, 50);
+  },
+  true
+);
+
 let resolved = false;
 let currentAdmin = null;
 
@@ -49,7 +61,22 @@ const adminReady = new Promise((resolve) => {
 
 await adminReady;
 
-async function adminLogout() {
+async function adminLogout(forceLogout = false) {
+  const isBackPress =
+    !forceLogout &&
+    (inPopstate || (window.event && window.event.type === "popstate"));
+
+  if (isBackPress) {
+    const path = location.pathname.toLowerCase();
+    const isDashboard =
+      path.endsWith("/dashboard.html") || path === "dashboard.html";
+
+    if (!isDashboard) {
+      location.replace("dashboard.html");
+    }
+    return;
+  }
+
   hidePageSilently();
 
   try {
