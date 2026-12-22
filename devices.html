@@ -168,10 +168,9 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
     <div class="empty-box">डिवाइस सूची लोड हो रही है...</div>
   </div>
 
-  <div class="note-box">
-    <b>जरूरी जानकारी:</b> किसी डिवाइस कार्ड पर क्लिक करने पर उसकी पूरी विज़िट हिस्ट्री (नया सबसे ऊपर) दिखेगी। जब तक आप <b>Clear History</b> नहीं दबाएँगे, डेटा सुरक्षित रहेगा। किसी डिवाइस को ब्लॉक रखने के लिए उसे <b>Blocked</b> ही रहने दें — <b>Delete</b> न करें।
-  </div>
-</div>
+  
+
+
 
 <!-- COMMON PASSWORD MODAL -->
 <div class="modal" id="passModal">
@@ -239,7 +238,7 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
 
 <div class="modal" id="deleteModal">
   <div class="modal-box">
-    <h3>🗑️ डिवाइस एंट्री हटाएँ?</h3>
+    <h3>🗑️ Remove Device Entry</h3>
     <p id="deleteWarnText"></p>
     <div class="modal-actions">
       <button type="button" class="m-danger" id="confirmDeleteBtn">🗑️ Delete</button>
@@ -505,7 +504,7 @@ function statusRank(status) {
 
 function copyText(text) {
   if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text).then(() => showToast("✅ Device ID कॉपी हो गई")).catch(() => fallbackCopy(text));
+    navigator.clipboard.writeText(text).then(() => showToast("✅ Copy Device Id")).catch(() => fallbackCopy(text));
   } else fallbackCopy(text);
 }
 
@@ -514,7 +513,7 @@ function fallbackCopy(text) {
   ta.value = text;
   document.body.appendChild(ta);
   ta.select();
-  try { document.execCommand("copy"); showToast("✅ Device ID कॉपी हो गई"); } catch { showToast("❌ कॉपी नहीं हो सका"); }
+  try { document.execCommand("copy"); showToast("✅ Copy Device ID"); } catch { showToast("❌ कॉपी नहीं हो सका"); }
   ta.remove();
 }
 
