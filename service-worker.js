@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "shankar-admin-";
-const CACHE_NAME = "shankar-admin-v2";
+const CACHE_NAME = "shankar-admin-v3";
 
 const FILES_TO_CACHE = [
   "./",
