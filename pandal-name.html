@@ -1,318 +1,271 @@
 <!DOCTYPE html>
 <html lang="hi">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>पंडाल मिस्त्री नाम</title>
 
 <link rel="manifest" href="manifest.json">
-
-<meta name="theme-color" content="#007bff">
-
+<meta name="theme-color" content="#28a745">
 <link rel="icon" href="icon-192.png">
-
-<link rel="apple-touch-icon"
-href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 
 <style>
-
-body{
-    margin:0;
-    padding:10px;
-    font-family:Arial,sans-serif;
-    background:#f1f3f6;
+body {
+    margin: 0;
+    padding: 10px;
+    font-family: Arial, sans-serif;
+    background: #f1f3f6;
 }
 
-.box{
-    max-width:700px;
-    margin:auto;
-    background:white;
-    padding:15px;
-    border-radius:10px;
-    box-shadow:0 2px 8px rgba(0,0,0,0.08);
+.box {
+    max-width: 700px;
+    margin: auto;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-h2{
-    text-align:center;
-    margin-top:5px;
-    margin-bottom:20px;
+h2 {
+    text-align: center;
+    margin-top: 5px;
+    margin-bottom: 20px;
 }
 
-.section-title{
-    background:#007bff;
-    color:white;
-    padding:12px;
-    border-radius:7px;
-    text-align:center;
-    font-size:18px;
-    font-weight:bold;
-    margin:10px 0 12px;
+.section-title {
+    background: #28a745;
+    color: white;
+    padding: 12px;
+    border-radius: 7px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    margin: 10px 0 12px;
 }
 
-/* =========================
-   COMMON EDIT / DELETE TICK BAR
-========================= */
-
-.security-bar{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    background:#fff3cd;
-    border:1px solid #ffeeba;
-    padding:10px 12px;
-    border-radius:7px;
-    margin-bottom:12px;
-    font-size:14px;
-    font-weight:bold;
-    color:#856404;
+/* COMMON EDIT / DELETE TICK BAR */
+.security-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff3cd;
+    border: 1px solid #ffeeba;
+    padding: 10px 12px;
+    border-radius: 7px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #856404;
 }
 
-.security-bar.unlocked{
-    background:#f8d7da;
-    border-color:#f5c6cb;
-    color:#721c24;
+.security-bar.unlocked {
+    background: #f8d7da;
+    border-color: #f5c6cb;
+    color: #721c24;
 }
 
-.security-label{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    cursor:pointer;
-    user-select:none;
-    margin:0;
+.security-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    margin: 0;
 }
 
-.security-label input[type="checkbox"]{
-    width:18px;
-    height:18px;
-    margin:0;
-    cursor:pointer;
+.security-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
 }
 
-.actionBtnLocked{
-    opacity:0.45;
+.actionBtnLocked {
+    opacity: 0.45;
 }
 
-.row{
-    border:1px solid #ddd;
-    border-radius:8px;
-    padding:12px;
-    margin-bottom:10px;
-    background:#fafafa;
+.row {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fafafa;
 }
 
-.slot{
-    font-weight:bold;
-    margin-bottom:8px;
+.slot {
+    font-weight: bold;
+    margin-bottom: 8px;
 }
 
-input{
-    width:100%;
-    padding:10px;
-    box-sizing:border-box;
-    border:1px solid #ccc;
-    border-radius:5px;
-    font-size:16px;
-    margin-bottom:8px;
+input {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 16px;
+    margin-bottom: 8px;
 }
 
-button{
-    padding:9px 12px;
-    margin-right:5px;
-    border:none;
-    border-radius:5px;
-    color:white;
-    cursor:pointer;
-    font-size:14px;
+button {
+    padding: 9px 12px;
+    margin-right: 5px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
 }
 
-.editBtn{
-    background:#007bff;
+.editBtn { background: #007bff; }
+.saveBtn { background: #28a745; }
+.deleteBtn { background: #dc3545; }
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
-.saveBtn{
-    background:#28a745;
+.addBtn {
+    width: 100%;
+    padding: 13px;
+    margin-top: 5px;
+    margin-right: 0;
+    background: #28a745;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    border-radius: 7px;
 }
 
-.deleteBtn{
-    background:#dc3545;
+.addBtn:hover {
+    background: #218838;
 }
 
-.addBtn{
-    width:100%;
-    background:#17a2b8;
-    margin-top:5px;
-    font-size:16px;
-    padding:12px;
+/* CUSTOM MODAL & TOAST */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+    padding: 15px;
 }
 
-button:disabled{
-    opacity:0.5;
-    cursor:not-allowed;
+.modal-content {
+    background: white;
+    width: 100%;
+    max-width: 380px;
+    margin: 100px auto;
+    padding: 18px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
 }
 
-.empty{
-    text-align:center;
-    color:#777;
-    padding:20px;
+.modal-content h3 {
+    margin: 0 0 8px 0;
 }
 
-/* =========================
-   CUSTOM MODAL & TOAST
-========================= */
-
-.modal{
-    display:none;
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,0.5);
-    z-index:9999;
-    padding:15px;
+.modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
 }
 
-.modal-content{
-    background:white;
-    width:100%;
-    max-width:380px;
-    margin:100px auto;
-    padding:18px;
-    border-radius:12px;
-    text-align:center;
-    box-shadow:0 6px 20px rgba(0,0,0,0.2);
+.modal-actions button {
+    flex: 1;
+    margin: 0;
+    padding: 11px;
+    font-size: 15px;
+    font-weight: bold;
 }
 
-.modal-content h3{
-    margin:0 0 8px 0;
+#toastMsg {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #222;
+    color: white;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    z-index: 99999;
+    display: none;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+    text-align: center;
+    max-width: 90%;
 }
-
-.modal-actions{
-    display:flex;
-    gap:8px;
-    margin-top:10px;
-}
-
-.modal-actions button{
-    flex:1;
-    margin:0;
-    padding:11px;
-    font-size:15px;
-    font-weight:bold;
-}
-
-#toastMsg{
-    position:fixed;
-    bottom:25px;
-    left:50%;
-    transform:translateX(-50%);
-    background:#222;
-    color:white;
-    padding:11px 18px;
-    border-radius:10px;
-    font-size:14px;
-    z-index:99999;
-    display:none;
-    box-shadow:0 3px 12px rgba(0,0,0,0.25);
-    text-align:center;
-    max-width:90%;
-}
-
 </style>
-
 </head>
-
 
 <body>
 
-
 <div class="box">
 
-<h2>✏️ पंडाल मिस्त्री नाम</h2>
+    <h2>⛺ नाम करण</h2>
 
-<div class="section-title">
-🏠 पंडाल मिस्त्री
-</div>
+    <div class="section-title">⛺ पंडाल मिस्त्री</div>
 
-<!-- =========================
-     COMMON EDIT / DELETE SECURITY TICK
-========================== -->
+    <!-- COMMON EDIT / DELETE SECURITY TICK -->
+    <div class="security-bar" id="securityBar">
+        <label class="security-label">
+            <input type="checkbox" id="commonDeleteTick">
+            <span>Common Edit / Delete Mode</span>
+        </label>
+        <span id="securityStatus" class="notranslate" translate="no">🔒 OFF</span>
+    </div>
 
-<div class="security-bar" id="securityBar">
-    <label class="security-label">
-        <input type="checkbox" id="commonDeleteTick">
-        <span>Common Edit / Delete Mode</span>
-    </label>
-    <span id="securityStatus">🔒 OFF</span>
-</div>
+    <div id="pandalList"></div>
 
-<div id="pandalList"></div>
-
-<button
-class="addBtn"
-onclick="addSlot()"
->
-➕ नया Slot जोड़ें
-</button>
+    <button type="button" class="addBtn" id="addSlotBtn">
+        ➕ नया Slot जोड़ें
+    </button>
 
 </div>
 
-
-<!-- ==================================================
-     COMMON PASSWORD MODAL
-================================================== -->
-
+<!-- COMMON PASSWORD MODAL -->
 <div class="modal" id="passModal">
     <div class="modal-content">
         <h3>🔐 Security Password</h3>
         <p style="font-size:14px; color:#444; margin:6px 0;">Edit / Delete चालू करने के लिए पासवर्ड डालें:</p>
-        <input type="password" id="deletePassInput" placeholder="पासवर्ड डालें" autocomplete="off">
+        <input type="password" id="deletePassInput" class="notranslate" translate="no" placeholder="पासवर्ड डालें" autocomplete="off">
         <p id="passErrorMsg" style="color:#dc3545; font-size:13px; display:none; margin:5px 0;"></p>
         <div class="modal-actions">
-            <button class="editBtn" id="verifyPassBtn">Unlock</button>
-            <button class="deleteBtn" id="closePassBtn">Cancel</button>
+            <button type="button" class="editBtn" id="verifyPassBtn">Unlock</button>
+            <button type="button" class="deleteBtn" id="closePassBtn">Cancel</button>
         </div>
     </div>
 </div>
 
-
-<!-- ==================================================
-     CONFIRM DELETE MODAL
-================================================== -->
-
+<!-- CONFIRM DELETE MODAL -->
 <div class="modal" id="deleteModal">
     <div class="modal-content">
         <h3>Delete करना है?</h3>
         <p id="deleteConfirmText" style="font-size:14px; color:#444; margin:8px 0;"></p>
         <div class="modal-actions">
-            <button class="deleteBtn" id="confirmDeleteBtn">🗑️ Delete</button>
-            <button class="editBtn" id="cancelDeleteBtn">Cancel</button>
+            <button type="button" class="deleteBtn" id="confirmDeleteBtn">🗑️ Delete</button>
+            <button type="button" class="editBtn" id="cancelDeleteBtn">Cancel</button>
         </div>
     </div>
 </div>
 
-
 <div id="toastMsg"></div>
 
-
 <script type="module">
-
+import "./admin-guard.js";
 import {
-
-db,
-collection,
-onSnapshot,
-doc,
-updateDoc,
-deleteDoc,
-getDoc,
-setDoc
-
+    db,
+    collection,
+    onSnapshot,
+    doc,
+    updateDoc,
+    deleteDoc,
+    getDoc,
+    setDoc
 } from "./firebase.js";
-
 
 /* =====================================================
    COMMON PASSWORD & EDIT / DELETE SECURITY SYSTEM
@@ -326,7 +279,7 @@ const commonTick = document.getElementById("commonDeleteTick");
 const securityBar = document.getElementById("securityBar");
 const securityStatus = document.getElementById("securityStatus");
 
-function showToast(msg){
+function showToast(msg) {
     const box = document.getElementById("toastMsg");
     box.textContent = msg;
     box.style.display = "block";
@@ -336,9 +289,9 @@ function showToast(msg){
     }, 2400);
 }
 
-function updateSecurityUI(){
+function updateSecurityUI() {
     commonTick.checked = isActionUnlocked;
-    if(isActionUnlocked){
+    if (isActionUnlocked) {
         securityBar.classList.add("unlocked");
         securityStatus.textContent = "🔓 ON";
     } else {
@@ -346,8 +299,8 @@ function updateSecurityUI(){
         securityStatus.textContent = "🔒 OFF";
     }
 
-    document.querySelectorAll(".secActionBtn").forEach(btn => {
-        if(isActionUnlocked){
+    document.querySelectorAll(".secActionBtn").forEach((btn) => {
+        if (isActionUnlocked) {
             btn.classList.remove("actionBtnLocked");
         } else {
             btn.classList.add("actionBtnLocked");
@@ -355,7 +308,7 @@ function updateSecurityUI(){
     });
 }
 
-function openPasswordPrompt(actionObj = null){
+function openPasswordPrompt(actionObj = null) {
     pendingAction = actionObj;
     document.getElementById("deletePassInput").value = "";
     document.getElementById("passErrorMsg").style.display = "none";
@@ -363,12 +316,12 @@ function openPasswordPrompt(actionObj = null){
     setTimeout(() => document.getElementById("deletePassInput").focus(), 100);
 }
 
-async function verifyDeletePassword(){
+async function verifyDeletePassword() {
     const enteredPass = document.getElementById("deletePassInput").value.trim();
     const errEl = document.getElementById("passErrorMsg");
     const btn = document.getElementById("verifyPassBtn");
 
-    if(!enteredPass){
+    if (!enteredPass) {
         errEl.textContent = "कृपया पासवर्ड डालें।";
         errEl.style.display = "block";
         return;
@@ -377,26 +330,26 @@ async function verifyDeletePassword(){
     btn.disabled = true;
     btn.textContent = "जाँच हो रही है...";
 
-    try{
+    try {
         const passDocRef = doc(db, "security", "config");
         const passSnap = await getDoc(passDocRef);
 
-        if(!passSnap.exists() || !passSnap.data().deletePassword){
+        if (!passSnap.exists() || !passSnap.data().deletePassword) {
             errEl.textContent = "अभी कोई Password सेट नहीं है। पहले Dashboard → Password से पासवर्ड सेट करें।";
             errEl.style.display = "block";
         } else {
             const realPassword = String(passSnap.data().deletePassword);
-            if(enteredPass === realPassword){
+            if (enteredPass === realPassword) {
                 isActionUnlocked = true;
                 document.getElementById("passModal").style.display = "none";
                 updateSecurityUI();
 
-                if(pendingAction){
+                if (pendingAction) {
                     const act = pendingAction;
                     pendingAction = null;
-                    if(act.type === "delete"){
+                    if (act.type === "delete") {
                         openDeleteConfirmModal(act.slot);
-                    } else if(act.type === "edit"){
+                    } else if (act.type === "edit") {
                         editName(act.slot);
                     }
                 }
@@ -405,7 +358,7 @@ async function verifyDeletePassword(){
                 errEl.style.display = "block";
             }
         }
-    } catch(err){
+    } catch (err) {
         console.error("Password Verification Error:", err);
         errEl.textContent = "त्रुटि हुई: इंटरनेट या Firebase जांचें।";
         errEl.style.display = "block";
@@ -415,7 +368,7 @@ async function verifyDeletePassword(){
     }
 }
 
-function closePassModal(){
+function closePassModal() {
     document.getElementById("passModal").style.display = "none";
     pendingAction = null;
     isActionUnlocked = false;
@@ -424,13 +377,12 @@ function closePassModal(){
 
 document.getElementById("verifyPassBtn").addEventListener("click", verifyDeletePassword);
 document.getElementById("closePassBtn").addEventListener("click", closePassModal);
-document.getElementById("deletePassInput").addEventListener("keypress", function(e){
-    if(e.key === "Enter") verifyDeletePassword();
+document.getElementById("deletePassInput").addEventListener("keypress", function (e) {
+    if (e.key === "Enter") verifyDeletePassword();
 });
 
-/* Tick ON/OFF हैंडलर */
-commonTick.addEventListener("change", function(){
-    if(commonTick.checked){
+commonTick.addEventListener("change", function () {
+    if (commonTick.checked) {
         commonTick.checked = false;
         openPasswordPrompt(null);
     } else {
@@ -440,11 +392,10 @@ commonTick.addEventListener("change", function(){
     }
 });
 
-/* पेज छोड़ते ही Tick अपने आप OFF हो जाए */
-function resetSecurityOnLeave(){
+function resetSecurityOnLeave() {
     isActionUnlocked = false;
     pendingAction = null;
-    if(commonTick) commonTick.checked = false;
+    if (commonTick) commonTick.checked = false;
     updateSecurityUI();
 }
 
@@ -452,302 +403,85 @@ window.addEventListener("pagehide", resetSecurityOnLeave);
 window.addEventListener("beforeunload", resetSecurityOnLeave);
 window.addEventListener("pageshow", resetSecurityOnLeave);
 
+/* =====================================================
+   FIREBASE COLLECTION & SLOTS
+===================================================== */
 
-const colRef =
-collection(
-    db,
-    "pandal_names"
-);
+const colRef = collection(db, "pandal_names");
+let maxSlot = 10;
+const editingSlots = new Set();
 
-
-let slotData = {};
-
-
-function escapeHTML(text){
-
-    return String(text)
-        .replace(/&/g,"&amp;")
-        .replace(/</g,"&lt;")
-        .replace(/>/g,"&gt;")
-        .replace(/"/g,"&quot;")
-        .replace(/'/g,"&#039;");
-
+function escapeHtml(text) {
+    return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
 
-
-function renderSlots(){
-
-    const list =
-        document.getElementById(
-            "pandalList"
-        );
-
-    const slots =
-        Object.keys(slotData)
-        .map(Number)
-        .filter(
-            n =>
-            Number.isFinite(n) &&
-            n > 0
-        )
-        .sort(
-            (a,b)=>a-b
-        );
-
-    list.innerHTML = "";
-
-    if(slots.length === 0){
-
-        list.innerHTML = `
-            <div class="empty">
-                अभी कोई Slot नहीं है।
-            </div>
-        `;
-
+function createSlot(slot, name = "") {
+    if (document.getElementById("row-" + slot)) {
         return;
     }
+
+    const list = document.getElementById("pandalList");
+    const row = document.createElement("div");
+    row.className = "row";
+    row.id = "row-" + slot;
 
     const lockClass = isActionUnlocked ? "" : "actionBtnLocked";
 
-    slots.forEach(slot=>{
+    row.innerHTML = `
+        <div class="slot">⛺ Slot <span class="notranslate" translate="no">${slot}</span></div>
+        <input
+            id="pandal-name-${slot}"
+            type="text"
+            placeholder="नाम दर्ज करें"
+            value="${escapeHtml(name)}"
+            disabled
+        >
+        <button type="button" class="editBtn secActionBtn ${lockClass}" id="pandal-edit-${slot}">
+            ✏️ Edit
+        </button>
+        <button type="button" class="saveBtn" id="pandal-save-${slot}" disabled>
+            💾 Save
+        </button>
+        <button type="button" class="deleteBtn secActionBtn ${lockClass}" id="pandal-delete-${slot}">
+            🗑️ Delete
+        </button>
+    `;
 
-        const data =
-            slotData[String(slot)] || {};
+    list.appendChild(row);
 
-
-        const row =
-            document.createElement("div");
-
-        row.className = "row";
-
-
-        row.innerHTML = `
-
-            <div class="slot">
-                🏠 Slot ${slot}
-            </div>
-
-            <input
-                id="pandal-name-${slot}"
-                type="text"
-                value="${escapeHTML(data.name || "")}"
-                disabled
-            >
-
-            <button
-                class="editBtn secActionBtn ${lockClass}"
-                id="pandal-edit-${slot}"
-            >
-                ✏️ Edit
-            </button>
-
-            <button
-                class="saveBtn"
-                id="pandal-save-${slot}"
-                disabled
-            >
-                💾 Save
-            </button>
-
-            <button
-                class="deleteBtn secActionBtn ${lockClass}"
-                id="pandal-delete-${slot}"
-            >
-                🗑️ Delete
-            </button>
-        `;
-
-
-        list.appendChild(row);
-
-
-        document.getElementById(
-            "pandal-edit-"+slot
-        ).onclick = function(){
-
-            editName(slot);
-
-        };
-
-
-        document.getElementById(
-            "pandal-save-"+slot
-        ).onclick = function(){
-
-            saveName(slot);
-
-        };
-
-
-        document.getElementById(
-            "pandal-delete-"+slot
-        ).onclick = function(){
-
-            deleteName(slot);
-
-        };
-
-    });
-
+    document.getElementById("pandal-edit-" + slot).addEventListener("click", () => editName(slot));
+    document.getElementById("pandal-save-" + slot).addEventListener("click", () => saveName(slot));
+    document.getElementById("pandal-delete-" + slot).addEventListener("click", () => deleteName(slot));
 }
 
+for (let i = 1; i <= 10; i++) {
+    createSlot(i);
+}
 
-onSnapshot(
+document.getElementById("addSlotBtn").addEventListener("click", function () {
+    maxSlot++;
+    createSlot(maxSlot);
+    activateEditInput(maxSlot);
 
-    colRef,
+    setTimeout(() => {
+        const row = document.getElementById("row-" + maxSlot);
+        if (row) {
+            row.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    }, 100);
+});
 
-    (snapshot)=>{
+function activateEditInput(slot) {
+    const input = document.getElementById("pandal-name-" + slot);
+    const editBtn = document.getElementById("pandal-edit-" + slot);
+    const saveBtn = document.getElementById("pandal-save-" + slot);
 
-        slotData = {};
-
-        snapshot.forEach(item=>{
-
-            const slot =
-                Number(item.id);
-
-            if(
-                !Number.isFinite(slot) ||
-                slot <= 0
-            ){
-
-                return;
-
-            }
-
-            slotData[String(slot)] =
-                item.data();
-
-        });
-
-        renderSlots();
-
-    },
-
-    (error)=>{
-
-        console.error(
-            "Firebase Error:",
-            error
-        );
-
-    }
-
-);
-
-
-window.addSlot =
-async function(){
-
-    const slots =
-        Object.keys(slotData)
-        .map(Number)
-        .filter(
-            n =>
-            Number.isFinite(n) &&
-            n > 0
-        );
-
-
-    let nextSlot = 1;
-
-
-    if(slots.length > 0){
-
-        nextSlot =
-            Math.max(...slots) + 1;
-
-    }
-
-
-    try{
-
-        await setDoc(
-
-            doc(
-                db,
-                "pandal_names",
-                String(nextSlot)
-            ),
-
-            {
-                name:"",
-                slot:nextSlot,
-                time:Date.now()
-            }
-
-        );
-
-
-        setTimeout(()=>{
-
-            const input =
-                document.getElementById(
-                    "pandal-name-"+nextSlot
-                );
-
-            const editBtn =
-                document.getElementById(
-                    "pandal-edit-"+nextSlot
-                );
-
-            const saveBtn =
-                document.getElementById(
-                    "pandal-save-"+nextSlot
-                );
-
-            if(input){
-
-                input.disabled = false;
-                input.focus();
-
-            }
-
-            if(editBtn) editBtn.disabled = true;
-            if(saveBtn) saveBtn.disabled = false;
-
-        },300);
-
-
-    }catch(error){
-
-        console.error(error);
-
-        showToast("❌ नया Slot नहीं बनाया गया।");
-
-    }
-
-};
-
-
-window.editName =
-function(slot){
-
-    const input =
-        document.getElementById(
-            "pandal-name-"+slot
-        );
-
-    const editBtn =
-        document.getElementById(
-            "pandal-edit-"+slot
-        );
-
-    const saveBtn =
-        document.getElementById(
-            "pandal-save-"+slot
-        );
-
-
-    if(!input)
-        return;
-
-
-    /* यदि स्लॉट में पहले से नाम है और Security OFF है तो पासवर्ड मांगें */
-    if(input.value.trim() !== "" && !isActionUnlocked){
-        openPasswordPrompt({ type: "edit", slot });
-        return;
-    }
-
+    if (!input) return;
 
     input.disabled = false;
     input.focus();
@@ -755,180 +489,162 @@ function(slot){
     editBtn.disabled = true;
     saveBtn.disabled = false;
 
-};
+    editingSlots.add(slot);
+}
 
+function editName(slot) {
+    const input = document.getElementById("pandal-name-" + slot);
+    if (!input) return;
 
-window.saveName =
-async function(slot){
-
-    const input =
-        document.getElementById(
-            "pandal-name-"+slot
-        );
-
-
-    if(!input)
+    if (input.value.trim() !== "" && !isActionUnlocked) {
+        openPasswordPrompt({ type: "edit", slot });
         return;
+    }
 
+    activateEditInput(slot);
+}
 
-    const name =
-        input.value.trim();
+async function saveName(slot) {
+    const input = document.getElementById("pandal-name-" + slot);
+    if (!input) return;
 
-
-    if(name === ""){
-
+    const name = input.value.trim();
+    if (name === "") {
         showToast("नाम खाली नहीं हो सकता।");
         input.focus();
-
         return;
-
     }
 
+    try {
+        const nameRef = doc(db, "pandal_names", String(slot));
+        const oldData = await getDoc(nameRef);
 
-    try{
-
-        const nameRef =
-            doc(
-                db,
-                "pandal_names",
-                String(slot)
-            );
-
-
-        const oldData =
-            await getDoc(nameRef);
-
-
-        if(oldData.exists()){
-
-            await updateDoc(
-
-                nameRef,
-
-                {
-                    name:name,
-                    slot:slot,
-                    time:Date.now()
-                }
-
-            );
-
-        }else{
-
-            await setDoc(
-
-                nameRef,
-
-                {
-                    name:name,
-                    slot:slot,
-                    time:Date.now()
-                }
-
-            );
-
+        if (oldData.exists()) {
+            await updateDoc(nameRef, {
+                name: name,
+                slot: slot,
+                time: Date.now()
+            });
+        } else {
+            await setDoc(nameRef, {
+                name: name,
+                slot: slot,
+                time: Date.now()
+            });
         }
 
-
         input.disabled = true;
-
-        document.getElementById(
-            "pandal-edit-"+slot
-        ).disabled = false;
-
-        document.getElementById(
-            "pandal-save-"+slot
-        ).disabled = true;
+        document.getElementById("pandal-edit-" + slot).disabled = false;
+        document.getElementById("pandal-save-" + slot).disabled = true;
+        editingSlots.delete(slot);
 
         showToast("✅ नाम Save हो गया");
-
-
-    }catch(error){
-
-        console.error(error);
-
+    } catch (error) {
+        console.error("Save Error:", error);
         showToast("❌ नाम Save नहीं हुआ।");
-
     }
+}
 
-};
-
-
-function openDeleteConfirmModal(slot){
+function openDeleteConfirmModal(slot) {
     targetDeleteSlot = slot;
     document.getElementById("deleteConfirmText").textContent =
         "पंडाल मिस्त्री Slot " + slot + " का नाम Delete करना है?";
     document.getElementById("deleteModal").style.display = "block";
 }
 
-function closeDeleteConfirmModal(){
+function closeDeleteConfirmModal() {
     targetDeleteSlot = null;
     document.getElementById("deleteModal").style.display = "none";
 }
 
 document.getElementById("cancelDeleteBtn").addEventListener("click", closeDeleteConfirmModal);
 
-document.getElementById("confirmDeleteBtn").addEventListener("click", async function(){
-    if(!isActionUnlocked){
+document.getElementById("confirmDeleteBtn").addEventListener("click", async function () {
+    if (!isActionUnlocked) {
         closeDeleteConfirmModal();
         openPasswordPrompt({ type: "delete", slot: targetDeleteSlot });
         return;
     }
 
-    if(targetDeleteSlot === null)
-        return;
+    if (targetDeleteSlot === null) return;
 
     const slot = targetDeleteSlot;
     closeDeleteConfirmModal();
 
-    try{
+    try {
+        await deleteDoc(doc(db, "pandal_names", String(slot)));
 
-        await deleteDoc(
+        const input = document.getElementById("pandal-name-" + slot);
+        if (input) {
+            input.value = "";
+            input.disabled = true;
+        }
 
-            doc(
-                db,
-                "pandal_names",
-                String(slot)
-            )
+        const editBtn = document.getElementById("pandal-edit-" + slot);
+        const saveBtn = document.getElementById("pandal-save-" + slot);
 
-        );
+        if (editBtn) editBtn.disabled = false;
+        if (saveBtn) saveBtn.disabled = true;
 
-        delete slotData[String(slot)];
-
-        renderSlots();
-
+        editingSlots.delete(slot);
         showToast("🗑️ नाम Delete हो गया");
-
-
-    }catch(error){
-
-        console.error(error);
-
+    } catch (error) {
+        console.error("Delete Error:", error);
         showToast("❌ नाम Delete नहीं हुआ।");
-
     }
 });
 
-
-window.deleteName =
-function(slot){
-
-    if(!isActionUnlocked){
+function deleteName(slot) {
+    if (!isActionUnlocked) {
         openPasswordPrompt({ type: "delete", slot });
         return;
     }
-
     openDeleteConfirmModal(slot);
+}
 
-};
+onSnapshot(
+    colRef,
+    function (snapshot) {
+        snapshot.forEach(function (item) {
+            const slot = Number(item.id);
+            if (!Number.isInteger(slot) || slot < 1) return;
+
+            if (slot > maxSlot) {
+                maxSlot = slot;
+            }
+
+            const data = item.data();
+            createSlot(slot, data.name || "");
+
+            const input = document.getElementById("pandal-name-" + slot);
+            if (!input) return;
+
+            if (!editingSlots.has(slot)) {
+                input.value = data.name || "";
+            }
+        });
+
+        for (let i = 1; i <= maxSlot; i++) {
+            const row = document.getElementById("row-" + i);
+            const input = document.getElementById("pandal-name-" + i);
+
+            if (row && input && !editingSlots.has(i)) {
+                const exists = snapshot.docs.some((item) => Number(item.id) === i);
+                if (!exists) {
+                    input.value = "";
+                }
+            }
+        }
+    },
+    function (error) {
+        console.error("Firebase Error:", error);
+    }
+);
 
 updateSecurityUI();
-
 </script>
-
 
 <script src="pwa.js"></script>
 
 </body>
-
 </html>
