@@ -131,25 +131,12 @@ body{
 <script type="module">
 import { adminLogout } from "./admin-guard.js";
 
-// अगर आपके login page का नाम index.html है, तो नीचे "login.html" को बदलकर "index.html" कर दें
-const LOGIN_PAGE = "login.html";
-
 window.go = function(page){
   location.href = page;
 };
 
-async function safeLogout(){
-  try {
-    await adminLogout();
-  } catch (e) {
-    console.error("Logout error:", e);
-  } finally {
-    location.replace(LOGIN_PAGE);
-  }
-}
-
 window.logout = function(){
-  safeLogout();
+  adminLogout(true);
 };
 
 function showToast(msg) {
@@ -181,23 +168,22 @@ function showToast(msg) {
   }, 1800);
 }
 
-/* Browser Back cache (bfcache) से पुराना page दिखने से रोकने के लिए */
 window.addEventListener("pageshow", function(e){
   if (e.persisted) {
     location.reload();
   }
 });
 
-/* Double Back button दबाने पर सुरक्षित Logout और Login page */
+/* Double Back पर Force Logout और index.html पर redirect */
 let backPressedOnce = false;
 let backTimer = null;
 
 history.pushState({ dashboard: true }, "", location.href);
 
-window.addEventListener("popstate", function() {
+window.addEventListener("popstate", async function() {
   if (backPressedOnce) {
     clearTimeout(backTimer);
-    safeLogout();
+    await adminLogout(true);
   } else {
     backPressedOnce = true;
     history.pushState({ dashboard: true }, "", location.href);
