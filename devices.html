@@ -17,6 +17,44 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
 .topbar-title { font-size: 18px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
 .back-btn { text-decoration: none; background: #f3f4f6; color: #111827; border: 1px solid #d1d5db; padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; white-space: nowrap; }
 .wrap { max-width: 680px; margin: 0 auto; padding: 12px; }
+
+/* COMMON EDIT / DELETE TICK BAR */
+.security-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff3cd;
+  border: 1px solid #ffeeba;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #856404;
+}
+.security-bar.unlocked {
+  background: #f8d7da;
+  border-color: #f5c6cb;
+  color: #721c24;
+}
+.security-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  margin: 0;
+}
+.security-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+}
+.actionBtnLocked {
+  opacity: 0.48;
+}
+
 .policy-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
 .policy-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .policy-title { font-size: 15px; font-weight: bold; margin-bottom: 4px; }
@@ -87,17 +125,22 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
 </div>
 
 <div class="wrap">
+  <!-- COMMON EDIT / DELETE SECURITY TICK -->
+  <div class="security-bar" id="securityBar">
+    <label class="security-label">
+      <input type="checkbox" id="commonDeleteTick">
+      <span>Common Edit / Delete Mode</span>
+    </label>
+    <span id="securityStatus" class="notranslate" translate="no">🔒 OFF</span>
+  </div>
+
   <div class="policy-card">
     <div class="policy-row">
       <div>
         <div class="policy-title">Auto-Allow: <span id="policyText" class="notranslate" translate="no">लोड हो रहा है...</span></div>
+      </div>
 
-
-      
-
-
-
-      <label class="switch" title="Auto-Allow ON/OFF">
+      <label class="switch secActionBtn" title="Auto-Allow ON/OFF">
         <input type="checkbox" id="autoAllowToggle" checked>
         <span class="slider"></span>
       </label>
@@ -130,6 +173,20 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
   </div>
 </div>
 
+<!-- COMMON PASSWORD MODAL -->
+<div class="modal" id="passModal">
+  <div class="modal-box" style="text-align:center;">
+    <h3>🔐 Security Password</h3>
+    <p>बदलाव चालू करने के लिए Common पासवर्ड डालें:</p>
+    <input type="password" id="deletePassInput" class="modal-input notranslate" translate="no" placeholder="पासवर्ड डालें" autocomplete="off">
+    <p id="passErrorMsg" style="color:#dc3545; font-size:13px; display:none; margin:-4px 0 10px;"></p>
+    <div class="modal-actions">
+      <button type="button" class="m-save" id="verifyPassBtn">Unlock</button>
+      <button type="button" class="m-danger" id="closePassBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="historyModal">
   <div class="modal-box history-modal-box">
     <h3 id="historyTitle">📜 विज़िट हिस्ट्री</h3>
@@ -150,7 +207,7 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
       </table>
     </div>
     <div class="modal-actions">
-      <button type="button" class="m-danger" id="clearHistoryBtn">🗑️ Clear History</button>
+      <button type="button" class="m-danger secActionBtn" id="clearHistoryBtn">🗑️ Clear History</button>
       <button type="button" class="m-cancel" id="closeHistoryBtn">बंद करें</button>
     </div>
   </div>
@@ -197,7 +254,7 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
 import "./admin-guard.js";
 import {
   db, collection, onSnapshot, doc, updateDoc, setDoc, deleteDoc,
-  query, orderBy, getDocs, writeBatch
+  getDoc, query, orderBy, getDocs, writeBatch
 } from "./firebase.js";
 
 const $ = (id) => document.getElementById(id);
@@ -207,6 +264,209 @@ const policyRef = doc(db, "app_settings", "device_control");
 let allDevices = [], currentFilter = "all", searchQuery = "";
 let activeHistoryDevId = null, activeRenameId = null, activeBlockId = null, activeDeleteId = null, toastTimer = null;
 
+/* =====================================================
+   COMMON PASSWORD & EDIT / DELETE SECURITY SYSTEM
+===================================================== */
+let isActionUnlocked = false;
+let pendingAction = null;
+
+const commonTick = $("commonDeleteTick");
+const securityBar = $("securityBar");
+const securityStatus = $("securityStatus");
+
+function updateSecurityUI() {
+  commonTick.checked = isActionUnlocked;
+  if (isActionUnlocked) {
+    securityBar.classList.add("unlocked");
+    securityStatus.textContent = "🔓 ON";
+  } else {
+    securityBar.classList.remove("unlocked");
+    securityStatus.textContent = "🔒 OFF";
+  }
+  document.querySelectorAll(".secActionBtn").forEach((btn) => {
+    btn.classList.toggle("actionBtnLocked", !isActionUnlocked);
+  });
+}
+
+function openPasswordPrompt(actionObj = null) {
+  pendingAction = actionObj;
+  $("deletePassInput").value = "";
+  $("passErrorMsg").style.display = "none";
+  $("passModal").style.display = "flex";
+  setTimeout(() => $("deletePassInput").focus(), 100);
+}
+
+function closePassModal() {
+  $("passModal").style.display = "none";
+  pendingAction = null;
+  updateSecurityUI();
+}
+
+async function applyAutoAllow(nextVal) {
+  const toggle = $("autoAllowToggle");
+  toggle.disabled = true;
+  try {
+    await setDoc(policyRef, { autoAllow: nextVal, updatedAt: Date.now() }, { merge: true });
+    showToast(nextVal ? "✅ Auto-Allow ON" : "🔒 Auto-Allow OFF");
+  } catch (err) {
+    console.error("Policy Update Error:", err);
+    toggle.checked = !nextVal;
+    showToast("❌ सेटिंग सेव नहीं हुई।");
+  } finally {
+    toggle.disabled = false;
+  }
+}
+
+async function applyUnblock(id, btn = null) {
+  if (btn) btn.disabled = true;
+  try {
+    await updateDoc(doc(db, "devices", id), { status: "active", blockedAt: null, blockReason: "" });
+    showToast("✅ Active");
+  } catch (err) {
+    console.error("Unblock Error:", err);
+    showToast("❌ बदलाव नहीं हुआ।");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function openRenameModal(dev) {
+  activeRenameId = dev.id;
+  $("renameInput").value = dev.customName || dev.deviceName || "";
+  $("renameModal").style.display = "flex";
+  setTimeout(() => $("renameInput").focus(), 100);
+}
+
+function openBlockModal(dev) {
+  activeBlockId = dev.id;
+  $("blockTargetText").textContent = `"${dev.customName || dev.deviceName}" को Block करने पर इस डिवाइस पर वेबसाइट का सारा डेटा तुरंत बंद हो जाएगा।`;
+  $("blockReasonInput").value = dev.blockReason || "";
+  $("blockModal").style.display = "flex";
+}
+
+function openDeleteModal(dev) {
+  activeDeleteId = dev.id;
+  const label = dev.customName || dev.deviceName;
+  $("deleteWarnText").textContent = dev.status === "blocked"
+    ? `⚠️ सावधान: "${label}" अभी Blocked है। Delete न करें, Blocked ही रहने दें। फिर भी हटाना है?`
+    : `क्या आप "${label}" की एंट्री सूची से हटाना चाहते हैं?`;
+  $("deleteModal").style.display = "flex";
+}
+
+async function runClearHistory() {
+  if (!activeHistoryDevId) return;
+  if (!confirm("क्या आप इस डिवाइस की पूरी विज़िट हिस्ट्री मिटाना चाहते हैं?")) return;
+
+  const btn = $("clearHistoryBtn");
+  btn.disabled = true;
+  btn.textContent = "मिट रहा है...";
+  try {
+    const visitsRef = collection(db, "devices", activeHistoryDevId, "visits");
+    const snap = await getDocs(visitsRef);
+    const batch = writeBatch(db);
+    snap.forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+
+    $("historyTbody").innerHTML = '<tr><td colspan="4" style="text-align:center;color:#6b7280">हिस्ट्री साफ़ कर दी गई है।</td></tr>';
+    showToast("🗑️ विज़िट हिस्ट्री साफ़ हो गई");
+  } catch (err) {
+    console.error("Clear History Error:", err);
+    showToast("❌ हिस्ट्री साफ़ नहीं हो सकी");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🗑️ Clear History";
+  }
+}
+
+async function verifyDeletePassword() {
+  const enteredPass = $("deletePassInput").value.trim();
+  const errEl = $("passErrorMsg");
+  const btn = $("verifyPassBtn");
+
+  if (!enteredPass) {
+    errEl.textContent = "कृपया पासवर्ड डालें।";
+    errEl.style.display = "block";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "जाँच हो रही है...";
+
+  try {
+    const passSnap = await getDoc(doc(db, "security", "config"));
+    if (!passSnap.exists() || !passSnap.data().deletePassword) {
+      errEl.textContent = "अभी कोई Password सेट नहीं है। पहले Dashboard → Password से पासवर्ड सेट करें।";
+      errEl.style.display = "block";
+      return;
+    }
+
+    const realPassword = String(passSnap.data().deletePassword);
+    if (enteredPass !== realPassword) {
+      errEl.textContent = "❌ गलत पासवर्ड!";
+      errEl.style.display = "block";
+      return;
+    }
+
+    isActionUnlocked = true;
+    const act = pendingAction;
+    pendingAction = null;
+    $("passModal").style.display = "none";
+    updateSecurityUI();
+
+    if (act) {
+      if (act.type === "autoAllow") {
+        $("autoAllowToggle").checked = act.nextVal;
+        await applyAutoAllow(act.nextVal);
+      } else if (act.type === "unblock") {
+        await applyUnblock(act.id);
+      } else if (act.type === "rename" && act.dev) {
+        openRenameModal(act.dev);
+      } else if (act.type === "block" && act.dev) {
+        openBlockModal(act.dev);
+      } else if (act.type === "delete" && act.dev) {
+        openDeleteModal(act.dev);
+      } else if (act.type === "clearHistory") {
+        await runClearHistory();
+      }
+    }
+  } catch (err) {
+    console.error("Password Verification Error:", err);
+    errEl.textContent = "त्रुटि हुई: इंटरनेट या Firebase जांचें।";
+    errEl.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Unlock";
+  }
+}
+
+$("verifyPassBtn").addEventListener("click", verifyDeletePassword);
+$("closePassBtn").addEventListener("click", closePassModal);
+$("deletePassInput").addEventListener("keydown", (e) => { if (e.key === "Enter") verifyDeletePassword(); });
+
+commonTick.addEventListener("change", () => {
+  if (commonTick.checked) {
+    commonTick.checked = false;
+    openPasswordPrompt(null);
+  } else {
+    isActionUnlocked = false;
+    pendingAction = null;
+    updateSecurityUI();
+  }
+});
+
+function resetSecurityOnLeave() {
+  isActionUnlocked = false;
+  pendingAction = null;
+  if (commonTick) commonTick.checked = false;
+  updateSecurityUI();
+}
+window.addEventListener("pagehide", resetSecurityOnLeave);
+window.addEventListener("beforeunload", resetSecurityOnLeave);
+window.addEventListener("pageshow", resetSecurityOnLeave);
+
+/* =====================================================
+   HELPER & UI FUNCTIONS
+===================================================== */
 function showToast(msg) {
   const el = $("toast");
   clearTimeout(toastTimer);
@@ -268,17 +528,14 @@ onSnapshot(policyRef, (snap) => {
   updatePolicyUI(snap.exists() ? snap.data().autoAllow !== false : true);
 }, (err) => { console.error("Policy Sync Error:", err); $("policyText").textContent = "त्रुटि"; });
 
-$("autoAllowToggle").addEventListener("change", async function () {
+$("autoAllowToggle").addEventListener("change", function () {
   const nextVal = this.checked;
-  this.disabled = true;
-  try {
-    await setDoc(policyRef, { autoAllow: nextVal, updatedAt: Date.now() }, { merge: true });
-    showToast(nextVal ? "✅ Auto-Allow ON" : "🔒 Auto-Allow OFF");
-  } catch (err) {
-    console.error("Policy Update Error:", err);
+  if (!isActionUnlocked) {
     this.checked = !nextVal;
-    showToast("❌ सेटिंग सेव नहीं हुई।");
-  } finally { this.disabled = false; }
+    openPasswordPrompt({ type: "autoAllow", nextVal });
+    return;
+  }
+  applyAutoAllow(nextVal);
 });
 
 onSnapshot(devicesRef, (snap) => {
@@ -320,6 +577,8 @@ function renderDevices() {
 
   if (!filtered.length) { $("deviceList").innerHTML = '<div class="empty-box">कोई डिवाइस नहीं मिला।</div>'; return; }
 
+  const lockClass = isActionUnlocked ? "" : "actionBtnLocked";
+
   $("deviceList").innerHTML = filtered.map((d) => {
     const displayTitle = d.customName || d.deviceName;
     const subTitle = d.customName ? d.deviceName : (d.platform || "वेब ब्राउज़र");
@@ -327,10 +586,10 @@ function renderDevices() {
     const badgeText = d.status === "pending" ? "🟡 Pending" : d.status === "blocked" ? "🔴 Blocked" : "🟢 Active";
 
     const primaryActionBtn = d.status === "active"
-      ? `<button type="button" class="act-btn btn-block" data-action="block" data-id="${escapeHTML(d.id)}">🚫 Block</button>`
+      ? `<button type="button" class="act-btn btn-block secActionBtn ${lockClass}" data-action="block" data-id="${escapeHTML(d.id)}">🚫 Block</button>`
       : d.status === "pending"
-        ? `<button type="button" class="act-btn btn-approve" data-action="unblock" data-id="${escapeHTML(d.id)}">✅ Approve</button><button type="button" class="act-btn btn-block" data-action="block" data-id="${escapeHTML(d.id)}">🚫 Block</button>`
-        : `<button type="button" class="act-btn btn-unblock" data-action="unblock" data-id="${escapeHTML(d.id)}">✅ Unblock</button>`;
+        ? `<button type="button" class="act-btn btn-approve secActionBtn ${lockClass}" data-action="unblock" data-id="${escapeHTML(d.id)}">✅ Approve</button><button type="button" class="act-btn btn-block secActionBtn ${lockClass}" data-action="block" data-id="${escapeHTML(d.id)}">🚫 Block</button>`
+        : `<button type="button" class="act-btn btn-unblock secActionBtn ${lockClass}" data-action="unblock" data-id="${escapeHTML(d.id)}">✅ Unblock</button>`;
 
     const reasonHTML = d.status === "blocked" && d.blockReason ? `<div class="reason-box"><b>ब्लॉक कारण:</b> ${escapeHTML(d.blockReason)}</div>` : "";
 
@@ -352,9 +611,9 @@ function renderDevices() {
         ${reasonHTML}
         <div class="actions">
           ${primaryActionBtn}
-          <button type="button" class="act-btn btn-rename" data-action="rename" data-id="${escapeHTML(d.id)}">✏️ नाम</button>
+          <button type="button" class="act-btn btn-rename secActionBtn ${lockClass}" data-action="rename" data-id="${escapeHTML(d.id)}">✏️ नाम</button>
           <button type="button" class="act-btn btn-history" data-action="history" data-id="${escapeHTML(d.id)}" title="विज़िट हिस्ट्री">📜</button>
-          <button type="button" class="act-btn btn-delete" data-action="delete" data-id="${escapeHTML(d.id)}" title="एंट्री हटाएँ">🗑️</button>
+          <button type="button" class="act-btn btn-delete secActionBtn ${lockClass}" data-action="delete" data-id="${escapeHTML(d.id)}" title="एंट्री हटाएँ">🗑️</button>
         </div>
       </div>`;
   }).join("");
@@ -398,28 +657,12 @@ async function openHistoryModal(dev) {
   }
 }
 
-$("clearHistoryBtn").addEventListener("click", async function () {
-  if (!activeHistoryDevId) return;
-  if (!confirm("क्या आप इस डिवाइस की पूरी विज़िट हिस्ट्री मिटाना चाहते हैं?")) return;
-
-  this.disabled = true;
-  this.textContent = "मिट रहा है...";
-  try {
-    const visitsRef = collection(db, "devices", activeHistoryDevId, "visits");
-    const snap = await getDocs(visitsRef);
-    const batch = writeBatch(db);
-    snap.forEach((d) => batch.delete(d.ref));
-    await batch.commit();
-
-    $("historyTbody").innerHTML = '<tr><td colspan="4" style="text-align:center;color:#6b7280">हिस्ट्री साफ़ कर दी गई है।</td></tr>';
-    showToast("🗑️ विज़िट हिस्ट्री साफ़ हो गई");
-  } catch (err) {
-    console.error("Clear History Error:", err);
-    showToast("❌ हिस्ट्री साफ़ नहीं हो सकी");
-  } finally {
-    this.disabled = false;
-    this.textContent = "🗑️ Clear History";
+$("clearHistoryBtn").addEventListener("click", () => {
+  if (!isActionUnlocked) {
+    openPasswordPrompt({ type: "clearHistory" });
+    return;
   }
+  runClearHistory();
 });
 
 $("closeHistoryBtn").addEventListener("click", () => {
@@ -445,23 +688,16 @@ $("deviceList").addEventListener("click", async function (e) {
     if (!dev) return;
 
     if (action === "history") { openHistoryModal(dev); return; }
-    if (action === "rename") { activeRenameId = id; $("renameInput").value = dev.customName || dev.deviceName || ""; $("renameModal").style.display = "flex"; setTimeout(() => $("renameInput").focus(), 100); return; }
-    if (action === "block") { activeBlockId = id; $("blockTargetText").textContent = `"${dev.customName || dev.deviceName}" को Block करने पर इस डिवाइस पर वेबसाइट का सारा डेटा तुरंत बंद हो जाएगा।`; $("blockReasonInput").value = dev.blockReason || ""; $("blockModal").style.display = "flex"; return; }
-    if (action === "unblock") {
-      btn.disabled = true;
-      try { await updateDoc(doc(db, "devices", id), { status: "active", blockedAt: null, blockReason: "" }); showToast("✅ Active"); }
-      catch (err) { console.error("Unblock Error:", err); showToast("❌ बदलाव नहीं हुआ।"); }
-      finally { btn.disabled = false; }
+
+    if (!isActionUnlocked) {
+      openPasswordPrompt({ type: action, id, dev });
       return;
     }
-    if (action === "delete") {
-      activeDeleteId = id;
-      const label = dev.customName || dev.deviceName;
-      $("deleteWarnText").textContent = dev.status === "blocked"
-        ? `⚠️ सावधान: "${label}" अभी Blocked है। Delete न करें, Blocked ही रहने दें। फिर भी हटाना है?`
-        : `क्या आप "${label}" की एंट्री सूची से हटाना चाहते हैं?`;
-      $("deleteModal").style.display = "flex";
-    }
+
+    if (action === "rename") { openRenameModal(dev); return; }
+    if (action === "block") { openBlockModal(dev); return; }
+    if (action === "unblock") { await applyUnblock(id, btn); return; }
+    if (action === "delete") { openDeleteModal(dev); return; }
     return;
   }
 
@@ -475,6 +711,7 @@ function closeRenameModal() { activeRenameId = null; $("renameModal").style.disp
 $("cancelRenameBtn").addEventListener("click", closeRenameModal);
 $("saveRenameBtn").addEventListener("click", async () => {
   if (!activeRenameId) return;
+  if (!isActionUnlocked) { openPasswordPrompt({ type: "rename", dev: allDevices.find((x) => x.id === activeRenameId) }); return; }
   try { await updateDoc(doc(db, "devices", activeRenameId), { customName: $("renameInput").value.trim() }); closeRenameModal(); showToast("✅ नाम सेव हो गया"); }
   catch (err) { console.error("Rename Error:", err); showToast("❌ नाम सेव नहीं हुआ"); }
 });
@@ -484,6 +721,7 @@ function closeBlockModal() { activeBlockId = null; $("blockModal").style.display
 $("cancelBlockBtn").addEventListener("click", closeBlockModal);
 $("confirmBlockBtn").addEventListener("click", async function () {
   if (!activeBlockId) return;
+  if (!isActionUnlocked) { openPasswordPrompt({ type: "block", dev: allDevices.find((x) => x.id === activeBlockId) }); return; }
   this.disabled = true;
   try { await updateDoc(doc(db, "devices", activeBlockId), { status: "blocked", blockedAt: Date.now(), blockReason: $("blockReasonInput").value.trim() }); closeBlockModal(); showToast("🚫 Block कर दिया गया"); }
   catch (err) { console.error("Block Error:", err); showToast("❌ Block नहीं हो सका"); }
@@ -494,19 +732,29 @@ function closeDeleteModal() { activeDeleteId = null; $("deleteModal").style.disp
 $("cancelDeleteBtn").addEventListener("click", closeDeleteModal);
 $("confirmDeleteBtn").addEventListener("click", async function () {
   if (!activeDeleteId) return;
+  if (!isActionUnlocked) { openPasswordPrompt({ type: "delete", dev: allDevices.find((x) => x.id === activeDeleteId) }); return; }
   this.disabled = true;
   try { await deleteDoc(doc(db, "devices", activeDeleteId)); closeDeleteModal(); showToast("🗑️ हटा दिया गया"); }
   catch (err) { console.error("Delete Error:", err); showToast("❌ Delete नहीं हो सका"); }
   finally { this.disabled = false; }
 });
 
-["historyModal", "renameModal", "blockModal", "deleteModal"].forEach((id) => {
-  $(id).addEventListener("click", (e) => { if (e.target.id === id) { $(id).style.display = "none"; activeHistoryDevId = activeRenameId = activeBlockId = activeDeleteId = null; } });
+["passModal", "historyModal", "renameModal", "blockModal", "deleteModal"].forEach((id) => {
+  $(id).addEventListener("click", (e) => {
+    if (e.target.id === id) {
+      $(id).style.display = "none";
+      if (id === "passModal") { pendingAction = null; updateSecurityUI(); }
+      else { activeHistoryDevId = activeRenameId = activeBlockId = activeDeleteId = null; }
+    }
+  });
 });
+
 window.addEventListener("pagehide", () => {
-  ["historyModal", "renameModal", "blockModal", "deleteModal"].forEach((id) => { $(id).style.display = "none"; });
+  ["passModal", "historyModal", "renameModal", "blockModal", "deleteModal"].forEach((id) => { $(id).style.display = "none"; });
   activeHistoryDevId = activeRenameId = activeBlockId = activeDeleteId = null;
 });
+
+updateSecurityUI();
 </script>
 
 <script src="pwa.js"></script>
