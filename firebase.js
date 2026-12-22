@@ -9,9 +9,11 @@ import {
   doc,
   updateDoc,
   getDoc,
+  getDocs,
   setDoc,
   query,
   orderBy,
+  limit,
   writeBatch
 } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
 
@@ -49,9 +51,11 @@ export {
   doc,
   updateDoc,
   getDoc,
+  getDocs,
   setDoc,
   query,
   orderBy,
+  limit,
   writeBatch,
   signInWithEmailAndPassword,
   signOut,
