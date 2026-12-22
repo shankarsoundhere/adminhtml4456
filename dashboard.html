@@ -131,15 +131,27 @@ body{
 <script type="module">
 import { adminLogout } from "./admin-guard.js";
 
+// अगर आपके login page का नाम index.html है, तो नीचे "login.html" को बदलकर "index.html" कर दें
+const LOGIN_PAGE = "login.html";
+
 window.go = function(page){
   location.href = page;
 };
 
+async function safeLogout(){
+  try {
+    await adminLogout();
+  } catch (e) {
+    console.error("Logout error:", e);
+  } finally {
+    location.replace(LOGIN_PAGE);
+  }
+}
+
 window.logout = function(){
-  adminLogout();
+  safeLogout();
 };
 
-/* एक छोटा toast message दिखाने के लिए */
 function showToast(msg) {
   let toast = document.getElementById("back-toast");
   if (!toast) {
@@ -150,36 +162,45 @@ function showToast(msg) {
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(33, 37, 41, 0.9);
+      background: rgba(33, 37, 41, 0.92);
       color: #fff;
       padding: 10px 18px;
       border-radius: 24px;
       font-size: 14px;
       z-index: 9999;
+      pointer-events: none;
       transition: opacity 0.2s;
     `;
     document.body.appendChild(toast);
   }
   toast.textContent = msg;
   toast.style.opacity = "1";
-  setTimeout(() => {
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => {
     toast.style.opacity = "0";
   }, 1800);
 }
+
+/* Browser Back cache (bfcache) से पुराना page दिखने से रोकने के लिए */
+window.addEventListener("pageshow", function(e){
+  if (e.persisted) {
+    location.reload();
+  }
+});
 
 /* Double Back button दबाने पर सुरक्षित Logout और Login page */
 let backPressedOnce = false;
 let backTimer = null;
 
-history.pushState(null, "", location.href);
+history.pushState({ dashboard: true }, "", location.href);
 
 window.addEventListener("popstate", function() {
   if (backPressedOnce) {
     clearTimeout(backTimer);
-    adminLogout();
+    safeLogout();
   } else {
     backPressedOnce = true;
-    history.pushState(null, "", location.href);
+    history.pushState({ dashboard: true }, "", location.href);
     showToast("Logout के लिए फिर से Back दबाएँ");
 
     backTimer = setTimeout(() => {
