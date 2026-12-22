@@ -124,7 +124,7 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
   </div>
 
   <div class="note-box">
-    <b>जरूरी जानकारी:</b> किसी डिवाइस कार्ड पर क्लिक करने पर उसकी विज़िट हिस्ट्री (नया सबसे ऊपर) दिखेगी। किसी डिवाइस को ब्लॉक रखने के लिए उसे <b>Blocked</b> ही रहने दें — <b>Delete</b> न करें।
+    <b>जरूरी जानकारी:</b> किसी डिवाइस कार्ड पर क्लिक करने पर उसकी पूरी विज़िट हिस्ट्री (नया सबसे ऊपर) दिखेगी। जब तक आप <b>Clear History</b> नहीं दबाएँगे, डेटा सुरक्षित रहेगा। किसी डिवाइस को ब्लॉक रखने के लिए उसे <b>Blocked</b> ही रहने दें — <b>Delete</b> न करें।
   </div>
 </div>
 
@@ -148,6 +148,7 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
       </table>
     </div>
     <div class="modal-actions">
+      <button type="button" class="m-danger" id="clearHistoryBtn">🗑️ Clear History</button>
       <button type="button" class="m-cancel" id="closeHistoryBtn">बंद करें</button>
     </div>
   </div>
@@ -194,7 +195,7 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
 import "./admin-guard.js";
 import {
   db, collection, onSnapshot, doc, updateDoc, setDoc, deleteDoc,
-  query, orderBy, limit, getDocs
+  query, orderBy, getDocs, writeBatch
 } from "./firebase.js";
 
 const $ = (id) => document.getElementById(id);
@@ -202,7 +203,7 @@ const devicesRef = collection(db, "devices");
 const policyRef = doc(db, "app_settings", "device_control");
 
 let allDevices = [], currentFilter = "all", searchQuery = "";
-let activeRenameId = null, activeBlockId = null, activeDeleteId = null, toastTimer = null;
+let activeHistoryDevId = null, activeRenameId = null, activeBlockId = null, activeDeleteId = null, toastTimer = null;
 
 function showToast(msg) {
   const el = $("toast");
@@ -358,6 +359,7 @@ function renderDevices() {
 }
 
 async function openHistoryModal(dev) {
+  activeHistoryDevId = dev.id;
   $("historyTitle").textContent = `📜 ${dev.customName || dev.deviceName}`;
   $("historySub").textContent = `ID: ${dev.deviceId}`;
   $("historyTbody").innerHTML = '<tr><td colspan="4" style="text-align:center;color:#6b7280">लोड हो रहा है...</td></tr>';
@@ -366,8 +368,7 @@ async function openHistoryModal(dev) {
   try {
     const q = query(
       collection(db, "devices", dev.id, "visits"),
-      orderBy("visitedAt", "desc"),
-      limit(50)
+      orderBy("visitedAt", "desc")
     );
     const snap = await getDocs(q);
     if (snap.empty) {
@@ -395,8 +396,33 @@ async function openHistoryModal(dev) {
   }
 }
 
+$("clearHistoryBtn").addEventListener("click", async function () {
+  if (!activeHistoryDevId) return;
+  if (!confirm("क्या आप इस डिवाइस की पूरी विज़िट हिस्ट्री मिटाना चाहते हैं?")) return;
+
+  this.disabled = true;
+  this.textContent = "मिट रहा है...";
+  try {
+    const visitsRef = collection(db, "devices", activeHistoryDevId, "visits");
+    const snap = await getDocs(visitsRef);
+    const batch = writeBatch(db);
+    snap.forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+
+    $("historyTbody").innerHTML = '<tr><td colspan="4" style="text-align:center;color:#6b7280">हिस्ट्री साफ़ कर दी गई है।</td></tr>';
+    showToast("🗑️ विज़िट हिस्ट्री साफ़ हो गई");
+  } catch (err) {
+    console.error("Clear History Error:", err);
+    showToast("❌ हिस्ट्री साफ़ नहीं हो सकी");
+  } finally {
+    this.disabled = false;
+    this.textContent = "🗑️ Clear History";
+  }
+});
+
 $("closeHistoryBtn").addEventListener("click", () => {
   $("historyModal").style.display = "none";
+  activeHistoryDevId = null;
 });
 
 $("searchInput").addEventListener("input", function () { searchQuery = this.value; renderDevices(); });
@@ -473,11 +499,11 @@ $("confirmDeleteBtn").addEventListener("click", async function () {
 });
 
 ["historyModal", "renameModal", "blockModal", "deleteModal"].forEach((id) => {
-  $(id).addEventListener("click", (e) => { if (e.target.id === id) { $(id).style.display = "none"; activeRenameId = activeBlockId = activeDeleteId = null; } });
+  $(id).addEventListener("click", (e) => { if (e.target.id === id) { $(id).style.display = "none"; activeHistoryDevId = activeRenameId = activeBlockId = activeDeleteId = null; } });
 });
 window.addEventListener("pagehide", () => {
   ["historyModal", "renameModal", "blockModal", "deleteModal"].forEach((id) => { $(id).style.display = "none"; });
-  activeRenameId = activeBlockId = activeDeleteId = null;
+  activeHistoryDevId = activeRenameId = activeBlockId = activeDeleteId = null;
 });
 </script>
 
