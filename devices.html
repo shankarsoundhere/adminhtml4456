@@ -38,7 +38,7 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
 .filter-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .filter-btn { border: 1px solid #d1d5db; background: #f9fafb; color: #374151; padding: 8px 4px; border-radius: 8px; font-size: 12.5px; font-weight: bold; cursor: pointer; }
 .filter-btn.active { background: #111827; color: #ffffff; border-color: #111827; }
-.device-card { background: #ffffff; border: 1px solid #e5e7eb; border-left: 5px solid #16a34a; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+.device-card { background: #ffffff; border: 1px solid #e5e7eb; border-left: 5px solid #16a34a; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); cursor: pointer; }
 .device-card.status-pending { border-left-color: #f59e0b; background: #fffdf5; }
 .device-card.status-blocked { border-left-color: #dc2626; background: #fff8f8; }
 .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -55,12 +55,20 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
 .meta-grid b { color: #111827; }
 .reason-box { background: #fee2e2; color: #7f1d1d; border-radius: 6px; padding: 6px 9px; font-size: 12.5px; margin-bottom: 10px; word-break: break-word; }
 .actions { display: flex; flex-wrap: wrap; gap: 7px; }
-.act-btn { flex: 1; min-width: 90px; border: none; padding: 9px 10px; border-radius: 8px; font-size: 13px; font-weight: bold; color: #ffffff; cursor: pointer; }
-.btn-block { background: #dc2626; } .btn-unblock { background: #16a34a; } .btn-approve { background: #16a34a; } .btn-rename { background: #2563eb; } .btn-delete { background: #6b7280; flex: 0 0 auto; min-width: auto; padding: 9px 12px; }
+.act-btn { flex: 1; min-width: 84px; border: none; padding: 9px 10px; border-radius: 8px; font-size: 13px; font-weight: bold; color: #ffffff; cursor: pointer; }
+.btn-block { background: #dc2626; } .btn-unblock { background: #16a34a; } .btn-approve { background: #16a34a; } .btn-rename { background: #2563eb; }
+.btn-history { background: #0f766e; flex: 0 0 auto; min-width: auto; padding: 9px 11px; }
+.btn-delete { background: #6b7280; flex: 0 0 auto; min-width: auto; padding: 9px 12px; }
 .empty-box { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 28px 16px; text-align: center; color: #6b7280; font-size: 14px; }
 .note-box { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 10px; padding: 11px 12px; font-size: 12.5px; line-height: 1.5; margin-top: 14px; }
 .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 9999; justify-content: center; align-items: center; padding: 14px; }
 .modal-box { background: #ffffff; width: 100%; max-width: 390px; border-radius: 14px; padding: 18px; box-shadow: 0 8px 28px rgba(0,0,0,0.25); }
+.history-modal-box { max-width: 560px; max-height: 82vh; display: flex; flex-direction: column; }
+.history-table-wrap { overflow: auto; border: 1px solid #e5e7eb; border-radius: 10px; margin: 10px 0 14px; }
+.history-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.history-table th, .history-table td { padding: 9px 8px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+.history-table th { position: sticky; top: 0; background: #f3f4f6; color: #111827; font-weight: bold; }
+.history-table tr:nth-child(even) td { background: #fafafa; }
 .modal-box h3 { margin: 0 0 8px 0; font-size: 17px; }
 .modal-box p { margin: 0 0 10px 0; font-size: 13.5px; color: #4b5563; line-height: 1.45; }
 .modal-input { width: 100%; padding: 10px 12px; font-size: 14.5px; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 12px; }
@@ -116,14 +124,39 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
   </div>
 
   <div class="note-box">
-    <b>जरूरी जानकारी:</b> हर Device ID उस फोन के ब्राउज़र प्रोफाइल (या इंस्टॉल PWA) की पहचान है। किसी डिवाइस को ब्लॉक रखने के लिए उसे <b>Blocked</b> ही रहने दें — लिस्ट से <b>Delete</b> न करें। अगर कोई व्यक्ति दूसरा ब्राउज़र या Incognito खोले, तो उसे रोकने के लिए ऊपर <b>Auto-Allow</b> को <b>OFF</b> कर दें।
+    <b>जरूरी जानकारी:</b> किसी डिवाइस कार्ड पर क्लिक करने पर उसकी विज़िट हिस्ट्री (नया सबसे ऊपर) दिखेगी। किसी डिवाइस को ब्लॉक रखने के लिए उसे <b>Blocked</b> ही रहने दें — <b>Delete</b> न करें।
+  </div>
+</div>
+
+<div class="modal" id="historyModal">
+  <div class="modal-box history-modal-box">
+    <h3 id="historyTitle">📜 विज़िट हिस्ट्री</h3>
+    <p id="historySub" style="margin-bottom:4px;font-size:12px;color:#6b7280;word-break:break-all"></p>
+    <div class="history-table-wrap">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>कब आया (Latest ऊपर)</th>
+            <th>पेज</th>
+            <th>मोड</th>
+          </tr>
+        </thead>
+        <tbody id="historyTbody">
+          <tr><td colspan="4" style="text-align:center;color:#6b7280">लोड हो रहा है...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="m-cancel" id="closeHistoryBtn">बंद करें</button>
+    </div>
   </div>
 </div>
 
 <div class="modal" id="renameModal">
   <div class="modal-box">
     <h3>✏️ डिवाइस का नाम बदलें</h3>
-    <p>पहचान के लिए कोई आसान नाम लिखें (जैसे: राकेश मिस्त्री का फोन):</p>
+    <p>पहचान के लिए कोई आसान नाम लिखें:</p>
     <input type="text" id="renameInput" class="modal-input" maxlength="60" placeholder="डिवाइस का नाम">
     <div class="modal-actions">
       <button type="button" class="m-save" id="saveRenameBtn">💾 Save</button>
@@ -159,7 +192,10 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
 
 <script type="module">
 import "./admin-guard.js";
-import { db, collection, onSnapshot, doc, updateDoc, setDoc, deleteDoc } from "./firebase.js";
+import {
+  db, collection, onSnapshot, doc, updateDoc, setDoc, deleteDoc,
+  query, orderBy, limit, getDocs
+} from "./firebase.js";
 
 const $ = (id) => document.getElementById(id);
 const devicesRef = collection(db, "devices");
@@ -194,8 +230,8 @@ function formatDate(ts) {
 function pageLabel(page) {
   const map = {
     "index.html": "होम पेज", "light.html": "लाइट मिस्त्री", "light-view.html": "लाइट मिस्त्री हिसाब",
-    "pandal.html": "पंडाल मिस्त्री", "pandal-view.html": "पंडाल मिस्त्री हिसाब", "jharkila.html": "झारकिला लेबर",
-    "old.html": "डायरी हिसाब", "bakaya.html": "बकाया", "sound.html": "साटा बुकिंग", "bank.html": "बैंक स्लिप"
+    "pandal.html": "पंडाल मिस्त्री", "pandal-view.html": "पंडाल मिस्त्री हिसाब", "jharkila_2.html": "झारकिला लेबर",
+    "old.html": "डायरी हिसाब", "bakaya_2.html": "बकाया", "sound_2.html": "साटा बुकिंग", "bank.html": "बैंक स्लिप"
   };
   return map[page] || page || "-";
 }
@@ -234,11 +270,11 @@ $("autoAllowToggle").addEventListener("change", async function () {
   this.disabled = true;
   try {
     await setDoc(policyRef, { autoAllow: nextVal, updatedAt: Date.now() }, { merge: true });
-    showToast(nextVal ? "✅ Auto-Allow ON: नए डिवाइस अपने आप Active होंगे" : "🔒 Auto-Allow OFF: नए डिवाइस पहले Pending में रुकेंगे");
+    showToast(nextVal ? "✅ Auto-Allow ON" : "🔒 Auto-Allow OFF");
   } catch (err) {
     console.error("Policy Update Error:", err);
     this.checked = !nextVal;
-    showToast("❌ सेटिंग सेव नहीं हुई। इंटरनेट जाँचें।");
+    showToast("❌ सेटिंग सेव नहीं हुई।");
   } finally { this.disabled = false; }
 });
 
@@ -259,7 +295,7 @@ onSnapshot(devicesRef, (snap) => {
   renderDevices();
 }, (err) => {
   console.error("Devices Error:", err);
-  $("deviceList").innerHTML = '<div class="empty-box">❌ डिवाइस सूची लोड नहीं हुई। इंटरनेट या Firestore Rules जाँचें।</div>';
+  $("deviceList").innerHTML = '<div class="empty-box">❌ डिवाइस सूची लोड नहीं हुई।</div>';
 });
 
 function updateStats() {
@@ -296,7 +332,7 @@ function renderDevices() {
     const reasonHTML = d.status === "blocked" && d.blockReason ? `<div class="reason-box"><b>ब्लॉक कारण:</b> ${escapeHTML(d.blockReason)}</div>` : "";
 
     return `
-      <div class="device-card status-${escapeHTML(d.status)}">
+      <div class="device-card status-${escapeHTML(d.status)}" data-card-id="${escapeHTML(d.id)}">
         <div class="card-head">
           <div><div class="dev-name">📱 ${escapeHTML(displayTitle)}</div><div class="dev-sub">${escapeHTML(subTitle)}</div></div>
           <span class="badge ${badgeClass}">${badgeText}</span>
@@ -314,11 +350,54 @@ function renderDevices() {
         <div class="actions">
           ${primaryActionBtn}
           <button type="button" class="act-btn btn-rename" data-action="rename" data-id="${escapeHTML(d.id)}">✏️ नाम</button>
+          <button type="button" class="act-btn btn-history" data-action="history" data-id="${escapeHTML(d.id)}" title="विज़िट हिस्ट्री">📜</button>
           <button type="button" class="act-btn btn-delete" data-action="delete" data-id="${escapeHTML(d.id)}" title="एंट्री हटाएँ">🗑️</button>
         </div>
       </div>`;
   }).join("");
 }
+
+async function openHistoryModal(dev) {
+  $("historyTitle").textContent = `📜 ${dev.customName || dev.deviceName}`;
+  $("historySub").textContent = `ID: ${dev.deviceId}`;
+  $("historyTbody").innerHTML = '<tr><td colspan="4" style="text-align:center;color:#6b7280">लोड हो रहा है...</td></tr>';
+  $("historyModal").style.display = "flex";
+
+  try {
+    const q = query(
+      collection(db, "devices", dev.id, "visits"),
+      orderBy("visitedAt", "desc"),
+      limit(50)
+    );
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      $("historyTbody").innerHTML = '<tr><td colspan="4" style="text-align:center;color:#6b7280">अभी कोई विज़िट रिकॉर्ड नहीं है।</td></tr>';
+      return;
+    }
+
+    const rows = [];
+    let idx = 1;
+    snap.forEach((docSnap) => {
+      const v = docSnap.data() || {};
+      rows.push(`
+        <tr>
+          <td>${idx++}</td>
+          <td class="notranslate" translate="no">${escapeHTML(formatDate(v.visitedAt))}</td>
+          <td>${escapeHTML(pageLabel(v.page))}</td>
+          <td>${escapeHTML(v.platform || "-")}</td>
+        </tr>
+      `);
+    });
+    $("historyTbody").innerHTML = rows.join("");
+  } catch (err) {
+    console.error("History Load Error:", err);
+    $("historyTbody").innerHTML = '<tr><td colspan="4" style="text-align:center;color:#dc2626">हिस्ट्री लोड नहीं हो सकी।</td></tr>';
+  }
+}
+
+$("closeHistoryBtn").addEventListener("click", () => {
+  $("historyModal").style.display = "none";
+});
 
 $("searchInput").addEventListener("input", function () { searchQuery = this.value; renderDevices(); });
 $("filterTabs").addEventListener("click", function (e) {
@@ -331,36 +410,44 @@ $("filterTabs").addEventListener("click", function (e) {
 
 $("deviceList").addEventListener("click", async function (e) {
   const btn = e.target.closest("button[data-action]");
-  if (!btn) return;
-  const action = btn.dataset.action, id = btn.dataset.id;
-  if (action === "copy") { copyText(id); return; }
-  const dev = allDevices.find((x) => x.id === id);
-  if (!dev) return;
+  if (btn) {
+    const action = btn.dataset.action, id = btn.dataset.id;
+    if (action === "copy") { copyText(id); return; }
+    const dev = allDevices.find((x) => x.id === id);
+    if (!dev) return;
 
-  if (action === "rename") { activeRenameId = id; $("renameInput").value = dev.customName || dev.deviceName || ""; $("renameModal").style.display = "flex"; setTimeout(() => $("renameInput").focus(), 100); return; }
-  if (action === "block") { activeBlockId = id; $("blockTargetText").textContent = `"${dev.customName || dev.deviceName}" को Block करने पर इस डिवाइस पर वेबसाइट का सारा डेटा तुरंत बंद हो जाएगा।`; $("blockReasonInput").value = dev.blockReason || ""; $("blockModal").style.display = "flex"; return; }
-  if (action === "unblock") {
-    btn.disabled = true;
-    try { await updateDoc(doc(db, "devices", id), { status: "active", blockedAt: null, blockReason: "" }); showToast("✅ डिवाइस को अनुमति मिल गई (Active)"); }
-    catch (err) { console.error("Unblock Error:", err); showToast("❌ बदलाव नहीं हुआ। इंटरनेट जाँचें।"); }
-    finally { btn.disabled = false; }
+    if (action === "history") { openHistoryModal(dev); return; }
+    if (action === "rename") { activeRenameId = id; $("renameInput").value = dev.customName || dev.deviceName || ""; $("renameModal").style.display = "flex"; setTimeout(() => $("renameInput").focus(), 100); return; }
+    if (action === "block") { activeBlockId = id; $("blockTargetText").textContent = `"${dev.customName || dev.deviceName}" को Block करने पर इस डिवाइस पर वेबसाइट का सारा डेटा तुरंत बंद हो जाएगा।`; $("blockReasonInput").value = dev.blockReason || ""; $("blockModal").style.display = "flex"; return; }
+    if (action === "unblock") {
+      btn.disabled = true;
+      try { await updateDoc(doc(db, "devices", id), { status: "active", blockedAt: null, blockReason: "" }); showToast("✅ Active"); }
+      catch (err) { console.error("Unblock Error:", err); showToast("❌ बदलाव नहीं हुआ।"); }
+      finally { btn.disabled = false; }
+      return;
+    }
+    if (action === "delete") {
+      activeDeleteId = id;
+      const label = dev.customName || dev.deviceName;
+      $("deleteWarnText").textContent = dev.status === "blocked"
+        ? `⚠️ सावधान: "${label}" अभी Blocked है। Delete न करें, Blocked ही रहने दें। फिर भी हटाना है?`
+        : `क्या आप "${label}" की एंट्री सूची से हटाना चाहते हैं?`;
+      $("deleteModal").style.display = "flex";
+    }
     return;
   }
-  if (action === "delete") {
-    activeDeleteId = id;
-    const label = dev.customName || dev.deviceName;
-    $("deleteWarnText").textContent = dev.status === "blocked"
-      ? `⚠️ सावधान: "${label}" अभी Blocked है। अगर आप इसे Delete करेंगे और Auto-Allow ON हुआ, तो यह फोन दोबारा नया रजिस्टर होकर खुल सकता है। इसे ब्लॉक रखने के लिए Delete न करें। फिर भी हटाना है?`
-      : `क्या आप "${label}" की एंट्री सूची से हटाना चाहते हैं? (यह फोन दोबारा वेबसाइट खोलेगा तो फिर से रजिस्टर हो जाएगा।)`;
-    $("deleteModal").style.display = "flex";
-  }
+
+  const card = e.target.closest(".device-card[data-card-id]");
+  if (!card) return;
+  const dev = allDevices.find((x) => x.id === card.dataset.cardId);
+  if (dev) openHistoryModal(dev);
 });
 
 function closeRenameModal() { activeRenameId = null; $("renameModal").style.display = "none"; }
 $("cancelRenameBtn").addEventListener("click", closeRenameModal);
 $("saveRenameBtn").addEventListener("click", async () => {
   if (!activeRenameId) return;
-  try { await updateDoc(doc(db, "devices", activeRenameId), { customName: $("renameInput").value.trim() }); closeRenameModal(); showToast("✅ डिवाइस का नाम सेव हो गया"); }
+  try { await updateDoc(doc(db, "devices", activeRenameId), { customName: $("renameInput").value.trim() }); closeRenameModal(); showToast("✅ नाम सेव हो गया"); }
   catch (err) { console.error("Rename Error:", err); showToast("❌ नाम सेव नहीं हुआ"); }
 });
 $("renameInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("saveRenameBtn").click(); });
@@ -370,7 +457,7 @@ $("cancelBlockBtn").addEventListener("click", closeBlockModal);
 $("confirmBlockBtn").addEventListener("click", async function () {
   if (!activeBlockId) return;
   this.disabled = true;
-  try { await updateDoc(doc(db, "devices", activeBlockId), { status: "blocked", blockedAt: Date.now(), blockReason: $("blockReasonInput").value.trim() }); closeBlockModal(); showToast("🚫 डिवाइस Block कर दिया गया"); }
+  try { await updateDoc(doc(db, "devices", activeBlockId), { status: "blocked", blockedAt: Date.now(), blockReason: $("blockReasonInput").value.trim() }); closeBlockModal(); showToast("🚫 Block कर दिया गया"); }
   catch (err) { console.error("Block Error:", err); showToast("❌ Block नहीं हो सका"); }
   finally { this.disabled = false; }
 });
@@ -380,16 +467,16 @@ $("cancelDeleteBtn").addEventListener("click", closeDeleteModal);
 $("confirmDeleteBtn").addEventListener("click", async function () {
   if (!activeDeleteId) return;
   this.disabled = true;
-  try { await deleteDoc(doc(db, "devices", activeDeleteId)); closeDeleteModal(); showToast("🗑️ डिवाइस एंट्री हटा दी गई"); }
+  try { await deleteDoc(doc(db, "devices", activeDeleteId)); closeDeleteModal(); showToast("🗑️ हटा दिया गया"); }
   catch (err) { console.error("Delete Error:", err); showToast("❌ Delete नहीं हो सका"); }
   finally { this.disabled = false; }
 });
 
-["renameModal", "blockModal", "deleteModal"].forEach((id) => {
+["historyModal", "renameModal", "blockModal", "deleteModal"].forEach((id) => {
   $(id).addEventListener("click", (e) => { if (e.target.id === id) { $(id).style.display = "none"; activeRenameId = activeBlockId = activeDeleteId = null; } });
 });
 window.addEventListener("pagehide", () => {
-  ["renameModal", "blockModal", "deleteModal"].forEach((id) => { $(id).style.display = "none"; });
+  ["historyModal", "renameModal", "blockModal", "deleteModal"].forEach((id) => { $(id).style.display = "none"; });
   activeRenameId = activeBlockId = activeDeleteId = null;
 });
 </script>
