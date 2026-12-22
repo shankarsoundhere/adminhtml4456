@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>झारकिला लेबर Admin</title>
+
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#28a745">
 <link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 
 <style>
 *{box-sizing:border-box}
@@ -20,7 +22,7 @@ button{background:#28a745;color:white;border:0;border-radius:5px;cursor:pointer}
 .grayBtn{background:#6c757d}
 .smallBtn{width:auto;padding:6px 9px;font-size:12px;margin:2px}
 .dateWrap{position:relative}
-.datePicker{position:absolute;top:4px;left:0;height:38px;opacity:0;z-index:2}
+.datePicker{position:absolute;top:4px;left:0;height:38px;opacity:0;z-index:2;cursor:pointer}
 .tableWrap{width:100%;overflow-x:auto;margin-top:10px}
 table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-size:12px}
 td,th{border:1px solid #222;padding:5px 3px;word-break:break-word}
@@ -161,11 +163,11 @@ th:last-child,td:last-child{display:none}
     <input type="checkbox" id="commonDeleteCheck">
     <span>Common Edit / Delete Mode</span>
   </label>
-  <span id="deleteModeStatus">🔒 OFF</span>
+  <span id="deleteModeStatus" class="notranslate" translate="no">🔒 OFF</span>
 </div>
 
 <div class="dateWrap">
-<input id="date" placeholder="दिनांक" readonly>
+<input id="date" class="notranslate" translate="no" placeholder="दिनांक" readonly>
 <input id="datePicker" class="datePicker" type="date">
 </div>
 
@@ -178,8 +180,8 @@ th:last-child,td:last-child{display:none}
 
 <textarea id="noteInput" placeholder="नोट"></textarea>
 
-<button id="saveBtn" onclick="saveData()">💾 Save</button>
-<button onclick="printData()">🖨️ Print</button>
+<button type="button" id="saveBtn" onclick="saveData()">💾 Save</button>
+<button type="button" onclick="printData()">🖨️ Print</button>
 
 <div class="tableWrap">
 <table>
@@ -214,11 +216,11 @@ th:last-child,td:last-child{display:none}
 <div class="popup-box" style="max-width:380px; text-align:center;">
 <h3>🔐 Security Password</h3>
 <p style="font-size:14px; color:#444;">Edit / Delete चालू करने के लिए पासवर्ड डालें:</p>
-<input type="password" id="deletePassInput" placeholder="पासवर्ड डालें" autocomplete="off">
+<input type="password" id="deletePassInput" class="notranslate" translate="no" placeholder="पासवर्ड डालें" autocomplete="off">
 <p id="passErrorMsg" style="color:#dc3545; font-size:13px; display:none; margin:6px 0;"></p>
 <div class="popupActions">
-<button class="blueBtn" id="verifyPassBtn" onclick="verifyDeletePassword()">Unlock</button>
-<button class="redBtn" onclick="closePassPopup()">Cancel</button>
+<button type="button" class="blueBtn" id="verifyPassBtn" onclick="verifyDeletePassword()">Unlock</button>
+<button type="button" class="redBtn" onclick="closePassPopup()">Cancel</button>
 </div>
 </div>
 </div>
@@ -228,7 +230,7 @@ th:last-child,td:last-child{display:none}
 <div class="popup-box">
 <h3>डेटा Edit करें</h3>
 <div class="dateWrap">
-<input id="e_date" placeholder="दिनांक" readonly>
+<input id="e_date" class="notranslate" translate="no" placeholder="दिनांक" readonly>
 <input id="e_datePicker" class="datePicker" type="date">
 </div>
 <input id="e1" placeholder="नाम 1">
@@ -237,8 +239,8 @@ th:last-child,td:last-child{display:none}
 <input id="e4" placeholder="नाम 4">
 <input id="e5" placeholder="नाम 5">
 <input id="e6" placeholder="नाम 6">
-<button onclick="updateData()">Update</button>
-<button class="redBtn" onclick="closePopup()">Cancel</button>
+<button type="button" onclick="updateData()">Update</button>
+<button type="button" class="redBtn" onclick="closePopup()">Cancel</button>
 </div>
 </div>
 
@@ -247,8 +249,8 @@ th:last-child,td:last-child{display:none}
 <div class="popup-box">
 <h3>Edit Note</h3>
 <textarea id="editNote"></textarea>
-<button onclick="updateNote()">Update</button>
-<button class="redBtn" onclick="closeNotePopup()">Cancel</button>
+<button type="button" onclick="updateNote()">Update</button>
+<button type="button" class="redBtn" onclick="closeNotePopup()">Cancel</button>
 </div>
 </div>
 
@@ -257,8 +259,8 @@ th:last-child,td:last-child{display:none}
 <div class="popup-box">
 <h3>Delete करना है?</h3>
 <p id="deleteMessage">क्या आप इस डाटा को डिलीट करना चाहते है।</p>
-<button class="redBtn" onclick="confirmDelete()">🗑️ Delete</button>
-<button class="blueBtn" onclick="closeDeletePopup()">Cancel</button>
+<button type="button" class="redBtn" onclick="confirmDelete()">🗑️ Delete</button>
+<button type="button" class="blueBtn" onclick="closeDeletePopup()">Cancel</button>
 </div>
 </div>
 
@@ -266,11 +268,11 @@ th:last-child,td:last-child{display:none}
 <div class="popup" id="accountPopup">
 <div class="popup-box">
 <div class="accountTop">
-<button class="accountClose" onclick="closeAccount()">✕</button>
+<button type="button" class="accountClose" onclick="closeAccount()">✕</button>
 <div class="accountTitle" id="accountName">लेबर का हिसाब</div>
 </div>
 
-<p class="muted" style="text-align:center">दर ₹350</p>
+<p class="muted" style="text-align:center">दर <span class="notranslate" translate="no">₹350</span></p>
 
 <div class="accountSummary">
 <div class="summaryCard">
@@ -279,19 +281,19 @@ th:last-child,td:last-child{display:none}
 </div>
 <div class="summaryCard">
 <small>कुल मजदूरी</small>
-<strong id="totalWage">₹0</strong>
+<strong id="totalWage" class="notranslate" translate="no">₹0</strong>
 </div>
 <div class="summaryCard">
 <small>कुल Advance</small>
-<strong id="totalAdvance">₹0</strong>
+<strong id="totalAdvance" class="notranslate" translate="no">₹0</strong>
 </div>
 <div class="summaryCard">
 <small>अब तक कितना दिए</small>
-<strong id="totalPayment">₹0</strong>
+<strong id="totalPayment" class="notranslate" translate="no">₹0</strong>
 </div>
 <div class="summaryCard">
 <small>कितना दिए</small>
-<strong id="totalGiven">₹0</strong>
+<strong id="totalGiven" class="notranslate" translate="no">₹0</strong>
 </div>
 <div class="summaryCard">
 <small>इतना देना है।</small>
@@ -308,7 +310,7 @@ th:last-child,td:last-child{display:none}
 </select>
 <input id="payAmount" type="number" min="1" placeholder="रकम रुपये में">
 <input id="payNote" placeholder="विवरण (वैकल्पिक)">
-<button onclick="addPayment()">💾 पैसा Save करें</button>
+<button type="button" onclick="addPayment()">💾 पैसा Save करें</button>
 </div>
 
 <div class="section">
@@ -323,14 +325,14 @@ th:last-child,td:last-child{display:none}
 <div id="paymentDeleteBox" class="paymentDeleteBox">
 <p>क्या यह पैसा Delete करना है?</p>
 <div class="paymentDeleteActions">
-<button class="redBtn" onclick="confirmPaymentDelete()">🗑️ Delete</button>
-<button class="grayBtn" onclick="cancelPaymentDelete()">Cancel</button>
+<button type="button" class="redBtn" onclick="confirmPaymentDelete()">🗑️ Delete</button>
+<button type="button" class="grayBtn" onclick="cancelPaymentDelete()">Cancel</button>
 </div>
 </div>
 </div>
 
 <div class="popupActions noPrint">
-<button class="redBtn" onclick="closeAccount()">बंद करें</button>
+<button type="button" class="redBtn" onclick="closeAccount()">बंद करें</button>
 </div>
 </div>
 </div>
@@ -338,6 +340,7 @@ th:last-child,td:last-child{display:none}
 <div id="toastMsg"></div>
 
 <script type="module">
+import { adminLogout } from "./admin-guard.js";
 import {
 db,collection,addDoc,onSnapshot,deleteDoc,doc,updateDoc,getDoc
 } from "./firebase.js";
@@ -486,8 +489,7 @@ selectedWorker=null;
 history.pushState({adminPage:true},"",location.href);
 return;
 }
-localStorage.removeItem("login");
-location.replace("index.html");
+adminLogout();
 });
 
 function showToast(message){
@@ -623,12 +625,12 @@ return x===y?a.time-b.time:x-y;
 const lockClass=isActionUnlocked?"":"actionBtnLocked";
 $("tbody").innerHTML=attendanceData.map(x=>`
 <tr>
-<td>${safe(x.date)}</td><td>${safe(x.n1)}</td><td>${safe(x.n2)}</td>
+<td class="notranslate" translate="no">${safe(x.date)}</td><td>${safe(x.n1)}</td><td>${safe(x.n2)}</td>
 <td>${safe(x.n3)}</td><td>${safe(x.n4)}</td><td>${safe(x.n5)}</td>
 <td>${safe(x.n6)}</td>
 <td>
-<button class="actionBtn secActionBtn ${lockClass}" onclick="editData('${x.id}')">✏️</button>
-<button class="actionBtn redBtn secActionBtn ${lockClass}" onclick="openDeletePopup('${x.id}','main')">🗑️</button>
+<button type="button" class="actionBtn secActionBtn ${lockClass}" onclick="editData('${safe(x.id)}')">✏️</button>
+<button type="button" class="actionBtn redBtn secActionBtn ${lockClass}" onclick="openDeletePopup('${safe(x.id)}','main')">🗑️</button>
 </td></tr>`).join("");
 syncWorkersFromAttendance();
 renderWorkers();
@@ -650,8 +652,8 @@ arr.sort((a,b)=>a.time-b.time);
 const lockClass=isActionUnlocked?"":"actionBtnLocked";
 $("noteBody").innerHTML=arr.map(n=>`
 <tr><td>${safe(n.text)}</td><td>
-<button class="actionBtn secActionBtn ${lockClass}" onclick="editNoteData('${n.id}')">✏️</button>
-<button class="actionBtn redBtn secActionBtn ${lockClass}" onclick="openDeletePopup('${n.id}','note')">🗑️</button>
+<button type="button" class="actionBtn secActionBtn ${lockClass}" onclick="editNoteData('${safe(n.id)}')">✏️</button>
+<button type="button" class="actionBtn redBtn secActionBtn ${lockClass}" onclick="openDeletePopup('${safe(n.id)}','note')">🗑️</button>
 </td></tr>`).join("");
 });
 
@@ -703,8 +705,8 @@ return;
 list.innerHTML=visibleWorkers.map(w=>`
 <div class="worker ${w.hidden?"hiddenWorker":""}">
 <div class="workerName">${safe(w.name)} ${w.hidden?'<span class="muted">(Hidden)</span>':""}</div>
-<button onclick="openAccount('${w.id}')">📒 हिसाब</button>
-<button class="smallBtn ${w.hidden?"blueBtn":"redBtn"}" onclick="toggleWorkerVisibility('${w.id}')">
+<button type="button" onclick="openAccount('${safe(w.id)}')">📒 हिसाब</button>
+<button type="button" class="smallBtn ${w.hidden?"blueBtn":"redBtn"}" onclick="toggleWorkerVisibility('${safe(w.id)}')">
 ${w.hidden?"Unhide":"Hide"}
 </button>
 </div>`).join("");
@@ -781,26 +783,26 @@ let paid=workerPayments.filter(p=>p.type!=="Advance")
 let totalGiven=advance+paid;
 let remaining=wage-totalGiven;
 
-$("accountName").innerText=worker.name+" का हिसाब";
-$("totalDays").innerText=days+" दिन";
-$("totalWage").innerText=money(wage);
-$("totalAdvance").innerText=money(advance);
-$("totalPayment").innerText=money(paid);
-$("totalGiven").innerText=money(totalGiven);
-$("balance").innerText=remaining>=0?money(remaining):money(Math.abs(remaining))+" जमा";
+$("accountName").textContent=worker.name+" का हिसाब";
+$("totalDays").textContent=days+" दिन";
+$("totalWage").textContent=money(wage);
+$("totalAdvance").textContent=money(advance);
+$("totalPayment").textContent=money(paid);
+$("totalGiven").textContent=money(totalGiven);
+$("balance").textContent=remaining>=0?money(remaining):money(Math.abs(remaining))+" जमा";
 $("balance").className=remaining>=0?"green":"red";
 
 $("attendanceHistory").innerHTML=dates.length?dates.map(d=>`
-<div class="paymentRow"><div>काम किया</div><strong>${safe(d)}</strong><div>${money(DAILY_RATE)}</div></div>
+<div class="paymentRow"><div>काम किया</div><strong class="notranslate" translate="no">${safe(d)}</strong><div class="notranslate" translate="no">${money(DAILY_RATE)}</div></div>
 `).join(""):'<p class="muted">अभी कोई हाजिरी नहीं मिली।</p>';
 
 const lockClass=isActionUnlocked?"":"actionBtnLocked";
 $("paymentHistory").innerHTML=workerPayments.length?workerPayments.map(p=>`
 <div class="paymentRow">
 <div><strong>${safe(p.type==="Advance"?"Advance":"भुगतान")}</strong>
-<div class="muted">${safe(p.date)} ${p.note?"· "+safe(p.note):""}</div></div>
-<strong>${money(p.amount)}</strong>
-<button class="actionBtn redBtn secActionBtn ${lockClass}" onclick="deletePayment('${p.id}')">🗑️</button>
+<div class="muted"><span class="notranslate" translate="no">${safe(p.date)}</span> ${p.note?"· "+safe(p.note):""}</div></div>
+<strong class="notranslate" translate="no">${money(p.amount)}</strong>
+<button type="button" class="actionBtn redBtn secActionBtn ${lockClass}" onclick="deletePayment('${safe(p.id)}')">🗑️</button>
 </div>`).join(""):'<p class="muted">अभी कोई भुगतान दर्ज नहीं है।</p>';
 }
 
@@ -936,9 +938,9 @@ deleteId=id;
 deleteType=type;
 
 if(type==="note"){
-$("deleteMessage").innerText="क्या आप यह नोट Delete करना चाहते हैं?";
+$("deleteMessage").textContent="क्या आप यह नोट Delete करना चाहते हैं?";
 }else{
-$("deleteMessage").innerText="क्या आप इस डाटा को डिलीट करना चाहते है।";
+$("deleteMessage").textContent="क्या आप इस डाटा को डिलीट करना चाहते है।";
 }
 
 $("deletePopup").style.display="flex";
