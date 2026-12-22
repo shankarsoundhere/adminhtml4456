@@ -195,9 +195,9 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f6; color: #1
         <thead>
           <tr>
             <th>#</th>
-            <th>कब आया (Latest ऊपर)</th>
-            <th>पेज</th>
-            <th>मोड</th>
+            <th>Time</th>
+            <th>Page</th>
+            <th>Mode</th>
           </tr>
         </thead>
         <tbody id="historyTbody">
@@ -600,12 +600,12 @@ function renderDevices() {
         </div>
         <div class="id-row">
           <span class="id-text notranslate" translate="no">ID: ${escapeHTML(d.deviceId)}</span>
-          <button type="button" class="copy-btn" data-action="copy" data-id="${escapeHTML(d.deviceId)}">कॉपी</button>
+          <button type="button" class="copy-btn" data-action="copy" data-id="${escapeHTML(d.deviceId)}">Copy</button>
         </div>
         <div class="meta-grid">
-          <div><b>रजिस्ट्रेशन तारीख:</b> <span class="notranslate" translate="no">${escapeHTML(formatDate(d.registeredAt))}</span></div>
-          <div><b>आखिरी बार खुला:</b> <span class="notranslate" translate="no">${escapeHTML(formatDate(d.lastSeen))}</span> (${escapeHTML(pageLabel(d.lastPage))})</div>
-          ${d.status === "blocked" && d.blockedAt ? `<div><b>ब्लॉक समय:</b> <span class="notranslate" translate="no">${escapeHTML(formatDate(d.blockedAt))}</span></div>` : ""}
+          <div><b>First Time</b> <span class="notranslate" translate="no">${escapeHTML(formatDate(d.registeredAt))}</span></div>
+          <div><b>Last Time:</b> <span class="notranslate" translate="no">${escapeHTML(formatDate(d.lastSeen))}</span> (${escapeHTML(pageLabel(d.lastPage))})</div>
+          ${d.status === "blocked" && d.blockedAt ? `<div><b>Block Time:</b> <span class="notranslate" translate="no">${escapeHTML(formatDate(d.blockedAt))}</span></div>` : ""}
         </div>
         ${reasonHTML}
         <div class="actions">
