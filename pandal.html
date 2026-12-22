@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Pandal Mistri</title>
 
 <link rel="manifest" href="manifest.json">
@@ -12,129 +11,153 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 <style>
-body{font-family:Arial;background:#f1f3f6;padding:10px;}
-.box{max-width:700px;margin:auto;background:white;padding:15px;border-radius:10px;}
-
-input,select,button{
-width:100%;
-padding:10px;
-margin:5px 0;
-box-sizing:border-box;
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f3f6;
+    padding: 10px;
 }
 
-button{
-background:#28a745;
-color:white;
-border:none;
-border-radius:5px;
-cursor:pointer;
+.box {
+    max-width: 700px;
+    margin: auto;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
 }
 
-.printBtn{background:#007bff;}
-
-.dateWrap{position:relative;}
-
-.datePicker{
-position:absolute;
-left:0;
-top:5px;
-width:100%;
-height:40px;
-opacity:0;
-z-index:2;
-cursor:pointer;
+input, select, button {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0;
+    box-sizing: border-box;
 }
 
-table{
-width:100%;
-border-collapse:collapse;
-margin-top:10px;
-font-size:13px;
+button {
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
 }
 
-td,th{
-border:1px solid #000;
-padding:6px;
-text-align:center;
+.printBtn {
+    background: #007bff;
 }
 
-th{background:#ddd;}
-
-.btn{
-padding:4px 6px;
-font-size:12px;
-width:auto;
-margin:2px;
+.dateWrap {
+    position: relative;
 }
 
-.noteText{
-text-align:left !important;
-padding-left:8px;
+.datePicker {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 100%;
+    height: 40px;
+    opacity: 0;
+    z-index: 2;
+    cursor: pointer;
 }
 
-.modal{
-display:none;
-position:fixed;
-top:0;
-left:0;
-width:100%;
-height:100%;
-background:rgba(0,0,0,0.5);
-z-index:999;
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 13px;
 }
 
-.modal-content{
-background:white;
-width:90%;
-max-width:400px;
-margin:100px auto;
-padding:15px;
-border-radius:10px;
+td, th {
+    border: 1px solid #000;
+    padding: 6px;
+    text-align: center;
 }
 
-.deleteBox{text-align:center;}
+th {
+    background: #ddd;
+}
 
-.redBtn{background:red;}
-.blueBtn{background:#007bff;}
+.btn {
+    padding: 4px 6px;
+    font-size: 12px;
+    width: auto;
+    margin: 2px;
+}
+
+.noteText {
+    text-align: left !important;
+    padding-left: 8px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+}
+
+.modal-content {
+    background: white;
+    width: 90%;
+    max-width: 400px;
+    margin: 100px auto;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.deleteBox {
+    text-align: center;
+}
+
+.redBtn {
+    background: red;
+}
+
+.blueBtn {
+    background: #007bff;
+}
 
 /* COMMON EDIT / DELETE MODE BAR */
-.deleteModeBar{
-display:flex;
-align-items:center;
-justify-content:space-between;
-background:#fff3cd;
-border:1px solid #ffeeba;
-padding:8px 12px;
-border-radius:8px;
-margin:8px 0 12px 0;
-font-size:14px;
-font-weight:bold;
-color:#856404;
+.deleteModeBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff3cd;
+    border: 1px solid #ffeeba;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 8px 0 12px 0;
+    font-size: 14px;
+    font-weight: bold;
+    color: #856404;
 }
 
-.deleteModeBar.unlocked{
-background:#f8d7da;
-border-color:#f5c6cb;
-color:#721c24;
+.deleteModeBar.unlocked {
+    background: #f8d7da;
+    border-color: #f5c6cb;
+    color: #721c24;
 }
 
-.deleteModeLabel{
-display:flex;
-align-items:center;
-gap:8px;
-cursor:pointer;
-margin:0;
+.deleteModeLabel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    margin: 0;
 }
 
-.deleteModeLabel input[type="checkbox"]{
-width:18px;
-height:18px;
-margin:0;
-cursor:pointer;
+.deleteModeLabel input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
 }
 
-.actionBtnLocked{
-opacity:0.45;
+.actionBtnLocked {
+    opacity: 0.45;
 }
 </style>
 </head>
@@ -143,264 +166,151 @@ opacity:0.45;
 
 <div class="box">
 
-<h2>🏠 पंडाल मिस्त्री</h2>
+<h2>⛺ पंडाल मिस्त्री</h2>
 
 <!-- COMMON EDIT / DELETE MODE -->
 <div class="deleteModeBar" id="deleteModeBar">
-  <label class="deleteModeLabel">
-    <input type="checkbox" id="commonDeleteCheck">
-    <span>Common Edit / Delete Mode</span>
-  </label>
-  <span id="deleteModeStatus">🔒 OFF</span>
+    <label class="deleteModeLabel">
+        <input type="checkbox" id="commonDeleteCheck">
+        <span>Common Edit / Delete Mode</span>
+    </label>
+    <span id="deleteModeStatus" class="notranslate" translate="no">🔒 OFF</span>
 </div>
 
-<select id="slot" onchange="loadData()"></select>
+<!-- PANDAL MISTRI NAME -->
+<select id="slot" onchange="loadData()">
+    <option value="">नाम चुनें</option>
+</select>
 
+<!-- DATE -->
 <div class="dateWrap">
-
-<input
-id="date"
-placeholder="दिनांक"
-readonly
->
-
-<input
-id="datePicker"
-class="datePicker"
-type="date"
->
-
+    <input id="date" class="notranslate" translate="no" placeholder="दिनांक" readonly>
+    <input id="datePicker" class="datePicker" type="date">
 </div>
 
-<input
-id="work"
-placeholder="हाजरी"
->
+<input id="work" placeholder="काम">
+<input id="place" placeholder="जगह">
+<input id="note" placeholder="नोट">
 
-<input
-id="place"
-placeholder="जगह"
->
-
-<input
-id="note"
-placeholder="नोट"
->
-
-<button
-id="saveBtn"
-onclick="saveData()"
->
-💾 Save
-</button>
-
-<button
-class="printBtn"
-onclick="printData()"
->
-🖨️ Print
-</button>
+<button type="button" id="saveBtn" onclick="saveData()">💾 Save</button>
+<button type="button" class="printBtn" onclick="printData()">🖨️ Print</button>
 
 <h3>📋 Main Data</h3>
 
 <table>
-
 <thead>
 <tr>
-<th>दिनांक</th>
-<th>हाजरी</th>
-<th>जगह</th>
-<th>Action</th>
+    <th>दिनांक</th>
+    <th>काम</th>
+    <th>जगह</th>
+    <th>Action</th>
 </tr>
 </thead>
-
 <tbody id="tbody"></tbody>
-
 </table>
 
 <h3>📝 Notes Table</h3>
 
 <table>
-
 <thead>
 <tr>
-<th>नोट</th>
-<th>Action</th>
+    <th>नोट</th>
+    <th>Action</th>
 </tr>
 </thead>
-
 <tbody id="noteBody"></tbody>
-
 </table>
 
 </div>
 
-
 <!-- COMMON PASSWORD MODAL -->
-
 <div class="modal" id="passModal">
 <div class="modal-content deleteBox">
-<h3>🔐 Security Password</h3>
-<p>Edit / Delete चालू करने के लिए पासवर्ड डालें:</p>
-<input type="password" id="deletePassInput" placeholder="पासवर्ड डालें" autocomplete="off">
-<p id="passErrorMsg" style="color:red; font-size:13px; display:none; margin:5px 0;"></p>
-<button id="verifyPassBtn" onclick="verifyDeletePassword()" class="blueBtn">Unlock</button>
-<button onclick="closePassModal()" class="redBtn">Cancel</button>
+    <h3>🔐 Security Password</h3>
+    <p>Edit / Delete चालू करने के लिए पासवर्ड डालें:</p>
+    <input type="password" id="deletePassInput" class="notranslate" translate="no" placeholder="पासवर्ड डालें" autocomplete="off">
+    <p id="passErrorMsg" style="color:red; font-size:13px; display:none; margin:5px 0;"></p>
+    <button type="button" id="verifyPassBtn" onclick="verifyDeletePassword()" class="blueBtn">Unlock</button>
+    <button type="button" onclick="closePassModal()" class="redBtn">Cancel</button>
 </div>
 </div>
 
-
-<!-- EDIT MAIN DATA -->
-
+<!-- MAIN EDIT MODAL -->
 <div class="modal" id="mainModal">
-
 <div class="modal-content">
-
-<h3>✏️ Edit Main Data</h3>
-
-<div class="dateWrap">
-
-<input
-id="edit_date"
-placeholder="दिनांक"
-readonly
->
-
-<input
-id="editDatePicker"
-class="datePicker"
-type="date"
->
-
-</div>
-
-<input
-id="edit_work"
-placeholder="काम"
->
-
-<input
-id="edit_place"
-placeholder="जगह"
->
-
-<button
-id="mainUpdateBtn"
-onclick="updateMainData()"
->
-Update
-</button>
-
-<button
-onclick="closeMainModal()"
-class="redBtn"
->
-Close
-</button>
-
+    <h3>✏️ Edit Main Data</h3>
+    <div class="dateWrap">
+        <input id="edit_date" class="notranslate" translate="no" placeholder="दिनांक" readonly>
+        <input id="editDatePicker" class="datePicker" type="date">
+    </div>
+    <input id="edit_work" placeholder="काम">
+    <input id="edit_place" placeholder="जगह">
+    <button type="button" id="mainUpdateBtn" onclick="updateMainData()">Update</button>
+    <button type="button" onclick="closeMainModal()" class="redBtn">Close</button>
 </div>
 </div>
 
-
-<!-- EDIT NOTE -->
-
+<!-- NOTE EDIT MODAL -->
 <div class="modal" id="noteModal">
-
 <div class="modal-content">
-
-<h3>✏️ Edit Note</h3>
-
-<input
-id="edit_note"
-placeholder="नोट"
->
-
-<button
-id="noteUpdateBtn"
-onclick="updateNoteData()"
->
-Update
-</button>
-
-<button
-onclick="closeNoteModal()"
-class="redBtn"
->
-Close
-</button>
-
+    <h3>✏️ Edit Note</h3>
+    <input id="edit_note" placeholder="नोट">
+    <button type="button" id="noteUpdateBtn" onclick="updateNoteData()">Update</button>
+    <button type="button" onclick="closeNoteModal()" class="redBtn">Close</button>
 </div>
 </div>
 
-
-<!-- DELETE -->
-
+<!-- DELETE MODAL -->
 <div class="modal" id="deleteModal">
-
 <div class="modal-content deleteBox">
-
-<h3>Delete करना है?</h3>
-
-<p>
-क्या आप इस data को delete करना चाहते हैं?
-</p>
-
-<button
-onclick="confirmDelete()"
-class="redBtn"
->
-🗑️ Delete
-</button>
-
-<button
-onclick="closeDeleteModal()"
-class="blueBtn"
->
-Cancel
-</button>
-
+    <h3>Delete करना है?</h3>
+    <p>क्या आप इस data को delete करना चाहते हैं?</p>
+    <button type="button" onclick="confirmDelete()" class="redBtn">🗑️ Delete</button>
+    <button type="button" onclick="closeDeleteModal()" class="blueBtn">Cancel</button>
 </div>
 </div>
-
 
 <script type="module">
-
+import { adminLogout } from "./admin-guard.js";
 import {
-db,
-collection,
-addDoc,
-onSnapshot,
-deleteDoc,
-doc,
-getDoc,
-updateDoc
+    db,
+    collection,
+    addDoc,
+    onSnapshot,
+    deleteDoc,
+    doc,
+    getDoc,
+    updateDoc
 } from "./firebase.js";
-
 
 let editId = null;
 let deleteId = null;
 let pendingAction = null;
 let unsubscribe = null;
-let unsubscribeNames = null;
 let isActionUnlocked = false;
 
+const $ = (id) => document.getElementById(id);
 
-const $ = (id) =>
-document.getElementById(id);
-
+function escapeHTML(text) {
+    return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
 
 /* =====================================================
    COMMON EDIT / DELETE MODE LOGIC
 ===================================================== */
-
-function updateSecurityUI(){
+function updateSecurityUI() {
     const bar = $("deleteModeBar");
     const status = $("deleteModeStatus");
     const chk = $("commonDeleteCheck");
 
     chk.checked = isActionUnlocked;
 
-    if(isActionUnlocked){
+    if (isActionUnlocked) {
         bar.classList.add("unlocked");
         status.textContent = "🔓 ON";
     } else {
@@ -408,8 +318,8 @@ function updateSecurityUI(){
         status.textContent = "🔒 OFF";
     }
 
-    document.querySelectorAll(".secActionBtn").forEach(btn => {
-        if(isActionUnlocked){
+    document.querySelectorAll(".secActionBtn").forEach((btn) => {
+        if (isActionUnlocked) {
             btn.classList.remove("actionBtnLocked");
         } else {
             btn.classList.add("actionBtnLocked");
@@ -417,7 +327,7 @@ function updateSecurityUI(){
     });
 }
 
-function openPasswordPrompt(actionObj = null){
+function openPasswordPrompt(actionObj = null) {
     pendingAction = actionObj;
     $("deletePassInput").value = "";
     $("passErrorMsg").style.display = "none";
@@ -425,8 +335,8 @@ function openPasswordPrompt(actionObj = null){
     setTimeout(() => $("deletePassInput").focus(), 100);
 }
 
-$("commonDeleteCheck").addEventListener("change", function(){
-    if(this.checked){
+$("commonDeleteCheck").addEventListener("change", function () {
+    if (this.checked) {
         this.checked = false;
         openPasswordPrompt(null);
     } else {
@@ -436,18 +346,18 @@ $("commonDeleteCheck").addEventListener("change", function(){
     }
 });
 
-$("deletePassInput").addEventListener("keypress", function(e){
-    if(e.key === "Enter"){
+$("deletePassInput").addEventListener("keypress", function (e) {
+    if (e.key === "Enter") {
         verifyDeletePassword();
     }
 });
 
-window.verifyDeletePassword = async function(){
+window.verifyDeletePassword = async function () {
     const entered = $("deletePassInput").value.trim();
     const errEl = $("passErrorMsg");
     const btn = $("verifyPassBtn");
 
-    if(!entered){
+    if (!entered) {
         errEl.textContent = "कृपया पासवर्ड डालें।";
         errEl.style.display = "block";
         return;
@@ -456,27 +366,27 @@ window.verifyDeletePassword = async function(){
     btn.disabled = true;
     btn.textContent = "जाँच हो रही है...";
 
-    try{
+    try {
         const snap = await getDoc(doc(db, "security", "config"));
         const savedPass = snap.exists() ? String(snap.data().deletePassword || "") : "";
 
-        if(!savedPass){
+        if (!savedPass) {
             errEl.textContent = "अभी कोई Password सेट नहीं है। पहले Dashboard → Password से पासवर्ड सेट करें।";
             errEl.style.display = "block";
-        } else if(entered === savedPass){
+        } else if (entered === savedPass) {
             isActionUnlocked = true;
             $("passModal").style.display = "none";
             updateSecurityUI();
 
-            if(pendingAction){
+            if (pendingAction) {
                 const act = pendingAction;
                 pendingAction = null;
-                if(act.type === "delete"){
+                if (act.type === "delete") {
                     deleteId = act.id;
                     $("deleteModal").style.display = "block";
-                } else if(act.type === "editMain"){
+                } else if (act.type === "editMain") {
                     openMainEdit(act.id);
-                } else if(act.type === "editNote"){
+                } else if (act.type === "editNote") {
                     openNoteEdit(act.id);
                 }
             }
@@ -484,7 +394,7 @@ window.verifyDeletePassword = async function(){
             errEl.textContent = "❌ गलत पासवर्ड!";
             errEl.style.display = "block";
         }
-    } catch(err){
+    } catch (err) {
         console.error(err);
         errEl.textContent = "त्रुटि हुई: इंटरनेट या Firebase जाँचें।";
         errEl.style.display = "block";
@@ -494,7 +404,7 @@ window.verifyDeletePassword = async function(){
     }
 };
 
-window.closePassModal = function(){
+window.closePassModal = function () {
     $("passModal").style.display = "none";
     pendingAction = null;
     isActionUnlocked = false;
@@ -510,1249 +420,473 @@ window.addEventListener("pagehide", () => {
     updateSecurityUI();
 });
 
+/* =====================================================
+   FIREBASE NAME SYNC (UNLIMITED SLOTS)
+===================================================== */
+const nameCollection = collection(db, "pandal_names");
 
-/*
-==================================================
-PANDAL NAMES FIREBASE से READ
-==================================================
-*/
+onSnapshot(
+    nameCollection,
+    (snapshot) => {
+        const names = {};
 
-function loadPandalNames(){
+        snapshot.forEach((item) => {
+            const slot = Number(item.id);
+            if (!Number.isInteger(slot) || slot < 1) return;
 
-    const nameCollection =
-        collection(
-            db,
-            "pandal_names"
-        );
-
-    unsubscribeNames =
-        onSnapshot(
-            nameCollection,
-            (snap) => {
-
-                const select =
-                    $("slot");
-
-                const currentSlot =
-                    select.value;
-
-                select.innerHTML = "";
-
-                const names = [];
-
-
-                snap.forEach((d) => {
-
-                    const slot =
-                        Number(d.id);
-
-                    const data =
-                        d.data();
-
-
-                    if(
-                        !isNaN(slot) &&
-                        data.name &&
-                        data.name.trim() !== ""
-                    ){
-
-                        names.push({
-
-                            slot:slot,
-
-                            name:
-                                data.name.trim()
-
-                        });
-
-                    }
-
-                });
-
-
-                names.sort(
-                    (a,b) =>
-                    a.slot - b.slot
-                );
-
-
-                names.forEach((item) => {
-
-                    const option =
-                        document.createElement(
-                            "option"
-                        );
-
-                    option.value =
-                        String(item.slot);
-
-                    option.textContent =
-                        item.name;
-
-                    select.appendChild(
-                        option
-                    );
-
-                });
-
-
-                if(
-                    currentSlot &&
-                    names.some(
-                        item =>
-                        String(item.slot)
-                        === String(currentSlot)
-                    )
-                ){
-
-                    select.value =
-                        currentSlot;
-
-                }
-
-                else if(names.length){
-
-                    select.value =
-                        String(
-                            names[0].slot
-                        );
-
-                }
-
-
-                if(names.length){
-
-                    loadData();
-
-                }
-                else{
-
-                    $("tbody").innerHTML =
-                        "";
-
-                    $("noteBody").innerHTML =
-                        "";
-
-                }
-
-            },
-
-            (error) => {
-
-                console.error(
-                    "Pandal Name Firebase Error:",
-                    error
-                );
-
+            const data = item.data();
+            if (data.name && data.name.trim() !== "") {
+                names[slot] = data.name.trim();
             }
-        );
+        });
 
-}
+        const select = $("slot");
+        const oldValue = select.value;
 
+        select.innerHTML = "";
 
-/*
-==================================================
-PANDAL DATA COLLECTION
-==================================================
-*/
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "";
+        defaultOption.textContent = "नाम चुनें";
+        select.appendChild(defaultOption);
 
-function colName(){
+        const slots = Object.keys(names).map(Number).sort((a, b) => a - b);
 
-    return "pandal_slot_" +
-        $("slot").value;
+        slots.forEach((slot) => {
+            const option = document.createElement("option");
+            option.value = String(slot);
+            option.textContent = names[slot];
+            select.appendChild(option);
+        });
 
-}
+        if (oldValue && names[Number(oldValue)]) {
+            select.value = oldValue;
+        }
 
+        if (!select.value) {
+            const firstOption = select.querySelector("option:not([value=''])");
+            if (firstOption) {
+                select.value = firstOption.value;
+            }
+        }
 
-/*
-==================================================
-DATE FUNCTIONS
-==================================================
-*/
-
-function isoToDDMMYYYY(iso){
-
-    if(!iso)
-        return "";
-
-    let p =
-        iso.split("-");
-
-    return p[2] +
-        "-" +
-        p[1] +
-        "-" +
-        p[0];
-
-}
-
-
-function ddmmyyyyToISO(dateStr){
-
-    if(
-        !dateStr ||
-        dateStr === "-"
-    )
-        return "";
-
-    let p =
-        dateStr.split("-");
-
-    if(p.length !== 3)
-        return "";
-
-    return p[2] +
-        "-" +
-        p[1].padStart(2,"0") +
-        "-" +
-        p[0].padStart(2,"0");
-
-}
-
-
-/*
-==================================================
-DATE PICKER
-==================================================
-*/
-
-$("datePicker")
-.addEventListener(
-    "change",
-    function(){
-
-        $("date").value =
-            isoToDDMMYYYY(
-                this.value
-            );
-
+        if (select.value) {
+            loadData();
+        } else {
+            $("tbody").innerHTML = "";
+            $("noteBody").innerHTML = "";
+        }
+    },
+    (error) => {
+        console.error("Firebase Name Error:", error);
     }
 );
 
-
-$("editDatePicker")
-.addEventListener(
-    "change",
-    function(){
-
-        $("edit_date").value =
-            isoToDDMMYYYY(
-                this.value
-            );
-
-    }
-);
-
-
-/*
-==================================================
-DATE SORT
-==================================================
-*/
-
-function dateToNumber(dateStr){
-
-    if(
-        !dateStr ||
-        dateStr === "-"
-    )
-        return 99999999;
-
-    let parts =
-        dateStr.split("-");
-
-    if(parts.length !== 3)
-        return 99999999;
-
-    let day =
-        parts[0].padStart(2,"0");
-
-    let month =
-        parts[1].padStart(2,"0");
-
-    let year =
-        parts[2];
-
-    return Number(
-        year +
-        month +
-        day
-    );
-
+function colName() {
+    return "pandal_slot_" + $("slot").value;
 }
 
+/* =====================================================
+   DATE FUNCTIONS
+===================================================== */
+function isoToDDMMYYYY(iso) {
+    if (!iso) return "";
+    const p = iso.split("-");
+    if (p.length !== 3) return "";
+    return p[2] + "-" + p[1] + "-" + p[0];
+}
 
-/*
-==================================================
-BUTTON TEXT
-==================================================
-*/
+function ddmmyyyyToISO(dateStr) {
+    if (!dateStr || dateStr === "-") return "";
+    const p = dateStr.split("-");
+    if (p.length !== 3) return "";
+    return p[2] + "-" + p[1].padStart(2, "0") + "-" + p[0].padStart(2, "0");
+}
 
-function buttonText(
-    btnId,
-    newText,
-    oldText
-){
+$("datePicker").addEventListener("change", function () {
+    $("date").value = isoToDDMMYYYY(this.value);
+});
 
-    $(btnId).innerText =
-        newText;
+$("editDatePicker").addEventListener("change", function () {
+    $("edit_date").value = isoToDDMMYYYY(this.value);
+});
 
+function dateToNumber(dateStr) {
+    if (!dateStr || dateStr === "-") return 99999999;
+    const parts = dateStr.split("-");
+    if (parts.length !== 3) return 99999999;
+    const day = parts[0].padStart(2, "0");
+    const month = parts[1].padStart(2, "0");
+    const year = parts[2];
+    return Number(year + month + day);
+}
+
+function buttonText(btnId, newText, oldText) {
+    $(btnId).textContent = newText;
     setTimeout(() => {
-
-        $(btnId).innerText =
-            oldText;
-
-    },1200);
-
+        $(btnId).textContent = oldText;
+    }, 1200);
 }
 
-
-/*
-==================================================
-SAVE DATA
-==================================================
-*/
-
-window.saveData =
-async function(){
-
-    let hasMainData =
+/* =====================================================
+   SAVE DATA
+===================================================== */
+window.saveData = async function () {
+    const hasMainData =
         $("date").value.trim() ||
         $("work").value.trim() ||
         $("place").value.trim();
 
+    const hasNote = $("note").value.trim();
 
-    let hasNote =
-        $("note").value.trim();
-
-
-    if(
-        !hasMainData &&
-        !hasNote
-    ){
-
-        buttonText(
-            "saveBtn",
-            "कुछ तो लिखो",
-            "💾 Save"
-        );
-
+    if (!hasMainData && !hasNote) {
+        buttonText("saveBtn", "कुछ तो लिखो", "💾 Save");
         return;
-
     }
 
+    if (!$("slot").value) {
+        buttonText("saveBtn", "पहले नाम जोड़ें", "💾 Save");
+        return;
+    }
 
-    try{
-
-        await addDoc(
-            collection(
-                db,
-                colName()
-            ),
-            {
-
-                date:
-                    $("date")
-                    .value
-                    .trim()
-                    || "-",
-
-                work:
-                    $("work")
-                    .value
-                    .trim()
-                    || "",
-
-                place:
-                    $("place")
-                    .value
-                    .trim()
-                    || "",
-
-                note:
-                    $("note")
-                    .value
-                    .trim()
-                    || "",
-
-                time:
-                    Date.now()
-
-            }
-        );
-
+    try {
+        await addDoc(collection(db, colName()), {
+            date: $("date").value.trim() || "-",
+            work: $("work").value.trim() || "",
+            place: $("place").value.trim() || "",
+            note: $("note").value.trim() || "",
+            time: Date.now()
+        });
 
         $("date").value = "";
-
         $("datePicker").value = "";
-
         $("work").value = "";
-
         $("place").value = "";
-
         $("note").value = "";
 
-
-        buttonText(
-            "saveBtn",
-            "✅ Saved",
-            "💾 Save"
-        );
-
-
-    }catch(e){
-
+        buttonText("saveBtn", "✅ Saved", "💾 Save");
+    } catch (e) {
         console.error(e);
-
-
-        buttonText(
-            "saveBtn",
-            "Error",
-            "💾 Save"
-        );
-
+        buttonText("saveBtn", "Error", "💾 Save");
     }
-
 };
 
-
-/*
-==================================================
-LOAD DATA
-==================================================
-*/
-
-window.loadData =
-function(){
-
-    if(
-        !$("slot").value
-    ){
-
+/* =====================================================
+   LOAD DATA
+===================================================== */
+window.loadData = function () {
+    if (!$("slot").value) {
         $("tbody").innerHTML = "";
         $("noteBody").innerHTML = "";
-
         return;
-
     }
 
-
-    if(unsubscribe){
-
+    if (unsubscribe) {
         unsubscribe();
-
     }
 
+    unsubscribe = onSnapshot(
+        collection(db, colName()),
+        (snap) => {
+            const mainData = [];
+            const notes = [];
 
-    unsubscribe =
-        onSnapshot(
-            collection(
-                db,
-                colName()
-            ),
-            (snap) => {
+            snap.forEach((d) => {
+                const x = d.data();
 
-                $("tbody").innerHTML =
-                    "";
+                if (
+                    (x.date && x.date !== "-") ||
+                    (x.work && x.work.trim() !== "") ||
+                    (x.place && x.place.trim() !== "")
+                ) {
+                    mainData.push({
+                        id: d.id,
+                        date: x.date || "",
+                        work: x.work || "",
+                        place: x.place || "",
+                        time: x.time || 0
+                    });
+                }
 
-                $("noteBody").innerHTML =
-                    "";
+                if ((x.note || "").trim() !== "") {
+                    notes.push({
+                        id: d.id,
+                        note: x.note,
+                        time: x.time || 0
+                    });
+                }
+            });
 
+            mainData.sort((a, b) => {
+                const dateA = dateToNumber(a.date);
+                const dateB = dateToNumber(b.date);
+                if (dateA === dateB) return a.time - b.time;
+                return dateA - dateB;
+            });
 
-                let mainData = [];
+            const lockClass = isActionUnlocked ? "" : "actionBtnLocked";
 
-                let notes = [];
-
-
-                snap.forEach(d => {
-
-                    let x =
-                        d.data();
-
-
-                    if(
-
-                        (x.date &&
-                         x.date !== "-")
-
-                        ||
-
-                        (x.work &&
-                         x.work.trim() !== "")
-
-                        ||
-
-                        (x.place &&
-                         x.place.trim() !== "")
-
-                    ){
-
-                        mainData.push({
-
-                            id:
-                                d.id,
-
-                            date:
-                                x.date || "",
-
-                            work:
-                                x.work || "",
-
-                            place:
-                                x.place || "",
-
-                            time:
-                                x.time || 0
-
-                        });
-
-                    }
-
-
-                    if(
-                        (x.note || "")
-                        .trim() !== ""
-                    ){
-
-                        notes.push({
-
-                            id:
-                                d.id,
-
-                            note:
-                                x.note,
-
-                            time:
-                                x.time || 0
-
-                        });
-
-                    }
-
-                });
-
-
-                mainData.sort(
-                    (a,b) => {
-
-                        let dateA =
-                            dateToNumber(
-                                a.date
-                            );
-
-
-                        let dateB =
-                            dateToNumber(
-                                b.date
-                            );
-
-
-                        if(
-                            dateA === dateB
-                        ){
-
-                            return a.time -
-                                b.time;
-
-                        }
-
-
-                        return dateA -
-                            dateB;
-
-                    }
-                );
-
-
-                const lockClass = isActionUnlocked ? "" : "actionBtnLocked";
-
-
-                mainData.forEach(x => {
-
-                    $("tbody")
-                    .innerHTML += `
-
+            $("tbody").innerHTML = mainData
+                .map(
+                    (x) => `
                     <tr>
+                        <td class="notranslate" translate="no">${escapeHTML(x.date)}</td>
+                        <td>${escapeHTML(x.work)}</td>
+                        <td>${escapeHTML(x.place)}</td>
+                        <td>
+                            <button type="button" class="btn secActionBtn ${lockClass}" onclick="openMainEdit('${escapeHTML(x.id)}')">✏️ Edit</button>
+                            <button type="button" class="btn secActionBtn ${lockClass}" onclick="openDeleteModal('${escapeHTML(x.id)}')">🗑️ Delete</button>
+                        </td>
+                    </tr>`
+                )
+                .join("");
 
-                    <td>
-                        ${x.date || ""}
-                    </td>
+            notes.sort((a, b) => a.time - b.time);
 
-                    <td>
-                        ${x.work || ""}
-                    </td>
-
-                    <td>
-                        ${x.place || ""}
-                    </td>
-
-                    <td>
-
-                    <button
-                    class="btn secActionBtn ${lockClass}"
-                    onclick="openMainEdit('${x.id}')"
-                    >
-                    ✏️ Edit
-                    </button>
-
-
-                    <button
-                    class="btn secActionBtn ${lockClass}"
-                    onclick="openDeleteModal('${x.id}')"
-                    >
-                    🗑️ Delete
-                    </button>
-
-                    </td>
-
-                    </tr>
-
-                    `;
-
-                });
-
-
-                notes.sort(
-                    (a,b) =>
-                        a.time - b.time
-                );
-
-
-                notes.forEach(n => {
-
-                    $("noteBody")
-                    .innerHTML += `
-
+            $("noteBody").innerHTML = notes
+                .map(
+                    (n) => `
                     <tr>
-
-                    <td class="noteText">
-                        • ${n.note}
-                    </td>
-
-                    <td>
-
-                    <button
-                    class="btn secActionBtn ${lockClass}"
-                    onclick="openNoteEdit('${n.id}')"
-                    >
-                    ✏️ Edit
-                    </button>
-
-
-                    <button
-                    class="btn secActionBtn ${lockClass}"
-                    onclick="openDeleteModal('${n.id}')"
-                    >
-                    🗑️ Delete
-                    </button>
-
-                    </td>
-
-                    </tr>
-
-                    `;
-
-                });
-
-            }
-        );
-
+                        <td class="noteText">• ${escapeHTML(n.note)}</td>
+                        <td>
+                            <button type="button" class="btn secActionBtn ${lockClass}" onclick="openNoteEdit('${escapeHTML(n.id)}')">✏️ Edit</button>
+                            <button type="button" class="btn secActionBtn ${lockClass}" onclick="openDeleteModal('${escapeHTML(n.id)}')">🗑️ Delete</button>
+                        </td>
+                    </tr>`
+                )
+                .join("");
+        },
+        (err) => {
+            console.error("Firebase Data Error:", err);
+        }
+    );
 };
 
-
-/*
-==================================================
-DELETE MODAL
-==================================================
-*/
-
-window.openDeleteModal =
-function(id){
-
-    if(!isActionUnlocked){
+/* =====================================================
+   DELETE MODAL
+===================================================== */
+window.openDeleteModal = function (id) {
+    if (!isActionUnlocked) {
         openPasswordPrompt({ type: "delete", id });
         return;
     }
-
     deleteId = id;
-
-    $("deleteModal")
-    .style
-    .display =
-    "block";
-
+    $("deleteModal").style.display = "block";
 };
 
-
-window.closeDeleteModal =
-function(){
-
+window.closeDeleteModal = function () {
     deleteId = null;
-
-    $("deleteModal")
-    .style
-    .display =
-    "none";
-
+    $("deleteModal").style.display = "none";
 };
 
-
-window.confirmDelete =
-async function(){
-
-    if(!isActionUnlocked){
+window.confirmDelete = async function () {
+    if (!isActionUnlocked) {
         $("deleteModal").style.display = "none";
         openPasswordPrompt({ type: "delete", id: deleteId });
         return;
     }
+    if (!deleteId) return;
 
-    if(!deleteId)
-        return;
-
-
-    await deleteDoc(
-        doc(
-            db,
-            colName(),
-            deleteId
-        )
-    );
-
-
-    deleteId = null;
-
-
-    $("deleteModal")
-    .style
-    .display =
-    "none";
-
+    try {
+        await deleteDoc(doc(db, colName(), deleteId));
+        deleteId = null;
+        $("deleteModal").style.display = "none";
+    } catch (error) {
+        console.error(error);
+    }
 };
 
-
-/*
-==================================================
-EDIT MAIN DATA
-==================================================
-*/
-
-window.openMainEdit =
-async function(id){
-
-    if(!isActionUnlocked){
+/* =====================================================
+   MAIN EDIT
+===================================================== */
+window.openMainEdit = async function (id) {
+    if (!isActionUnlocked) {
         openPasswordPrompt({ type: "editMain", id });
         return;
     }
 
-    let snap =
-        await getDoc(
-            doc(
-                db,
-                colName(),
-                id
-            )
-        );
+    const snap = await getDoc(doc(db, colName(), id));
+    if (!snap.exists()) return;
 
-
-    if(!snap.exists())
-        return;
-
-
-    let d =
-        snap.data();
-
-
+    const d = snap.data();
     editId = id;
 
+    $("edit_date").value = d.date || "";
+    $("editDatePicker").value = ddmmyyyyToISO(d.date || "");
+    $("edit_work").value = d.work || "";
+    $("edit_place").value = d.place || "";
 
-    $("edit_date").value =
-        d.date || "";
-
-
-    $("editDatePicker").value =
-        ddmmyyyyToISO(
-            d.date || ""
-        );
-
-
-    $("edit_work").value =
-        d.work || "";
-
-
-    $("edit_place").value =
-        d.place || "";
-
-
-    $("mainModal")
-    .style
-    .display =
-    "block";
-
+    $("mainModal").style.display = "block";
 };
 
-
-window.closeMainModal =
-function(){
-
-    $("mainModal")
-    .style
-    .display =
-    "none";
-
-
+window.closeMainModal = function () {
+    $("mainModal").style.display = "none";
     editId = null;
-
 };
 
-
-window.updateMainData =
-async function(){
-
-    if(!isActionUnlocked){
+window.updateMainData = async function () {
+    if (!isActionUnlocked) {
         $("mainModal").style.display = "none";
         openPasswordPrompt({ type: "editMain", id: editId });
         return;
     }
 
-    if(!editId){
-
-        buttonText(
-            "mainUpdateBtn",
-            "पहले Edit select करो",
-            "Update"
-        );
-
+    if (!editId) {
+        buttonText("mainUpdateBtn", "पहले Edit select करो", "Update");
         return;
-
     }
 
+    try {
+        await updateDoc(doc(db, colName(), editId), {
+            date: $("edit_date").value.trim() || "-",
+            work: $("edit_work").value.trim() || "",
+            place: $("edit_place").value.trim() || ""
+        });
 
-    await updateDoc(
-        doc(
-            db,
-            colName(),
-            editId
-        ),
-        {
+        buttonText("mainUpdateBtn", "Updated", "Update");
 
-            date:
-                $("edit_date")
-                .value
-                .trim()
-                || "-",
-
-            work:
-                $("edit_work")
-                .value
-                .trim()
-                || "",
-
-            place:
-                $("edit_place")
-                .value
-                .trim()
-                || ""
-
-        }
-    );
-
-
-    buttonText(
-        "mainUpdateBtn",
-        "Updated",
-        "Update"
-    );
-
-
-    setTimeout(() => {
-
-        $("mainModal")
-        .style
-        .display =
-        "none";
-
-
-        editId = null;
-
-    },500);
-
+        setTimeout(() => {
+            $("mainModal").style.display = "none";
+            editId = null;
+        }, 500);
+    } catch (error) {
+        console.error(error);
+    }
 };
 
-
-/*
-==================================================
-EDIT NOTE
-==================================================
-*/
-
-window.openNoteEdit =
-async function(id){
-
-    if(!isActionUnlocked){
+/* =====================================================
+   NOTE EDIT
+===================================================== */
+window.openNoteEdit = async function (id) {
+    if (!isActionUnlocked) {
         openPasswordPrompt({ type: "editNote", id });
         return;
     }
 
-    let snap =
-        await getDoc(
-            doc(
-                db,
-                colName(),
-                id
-            )
-        );
+    const snap = await getDoc(doc(db, colName(), id));
+    if (!snap.exists()) return;
 
-
-    if(!snap.exists())
-        return;
-
-
-    let d =
-        snap.data();
-
-
+    const d = snap.data();
     editId = id;
 
-
-    $("edit_note").value =
-        d.note || "";
-
-
-    $("noteModal")
-    .style
-    .display =
-    "block";
-
+    $("edit_note").value = d.note || "";
+    $("noteModal").style.display = "block";
 };
 
-
-window.closeNoteModal =
-function(){
-
-    $("noteModal")
-    .style
-    .display =
-    "none";
-
-
+window.closeNoteModal = function () {
+    $("noteModal").style.display = "none";
     editId = null;
-
 };
 
-
-window.updateNoteData =
-async function(){
-
-    if(!isActionUnlocked){
+window.updateNoteData = async function () {
+    if (!isActionUnlocked) {
         $("noteModal").style.display = "none";
         openPasswordPrompt({ type: "editNote", id: editId });
         return;
     }
 
-    if(!editId){
-
-        buttonText(
-            "noteUpdateBtn",
-            "पहले Edit select करो",
-            "Update"
-        );
-
+    if (!editId) {
+        buttonText("noteUpdateBtn", "पहले Edit select करो", "Update");
         return;
-
     }
 
+    try {
+        await updateDoc(doc(db, colName(), editId), {
+            note: $("edit_note").value.trim() || ""
+        });
 
-    await updateDoc(
-        doc(
-            db,
-            colName(),
-            editId
-        ),
-        {
+        buttonText("noteUpdateBtn", "Updated", "Update");
 
-            note:
-                $("edit_note")
-                .value
-                .trim()
-                || ""
-
-        }
-    );
-
-
-    buttonText(
-        "noteUpdateBtn",
-        "Updated",
-        "Update"
-    );
-
-
-    setTimeout(() => {
-
-        $("noteModal")
-        .style
-        .display =
-        "none";
-
-
-        editId = null;
-
-    },500);
-
+        setTimeout(() => {
+            $("noteModal").style.display = "none";
+            editId = null;
+        }, 500);
+    } catch (error) {
+        console.error(error);
+    }
 };
 
-
-/*
-==================================================
-PRINT
-==================================================
-*/
-
-window.printData =
-function(){
-
+/* =====================================================
+   PRINT
+===================================================== */
+window.printData = function () {
     let mainRows = "";
-
-
-    document
-    .querySelectorAll("#tbody tr")
-    .forEach(tr => {
-
-        let tds =
-            tr.querySelectorAll("td");
-
-
+    document.querySelectorAll("#tbody tr").forEach((tr) => {
+        const tds = tr.querySelectorAll("td");
         mainRows += `
-
-        <tr>
-
-        <td>
-            ${tds[0]?.innerText || ""}
-        </td>
-
-        <td>
-            ${tds[1]?.innerText || ""}
-        </td>
-
-        <td>
-            ${tds[2]?.innerText || ""}
-        </td>
-
-        </tr>
-
-        `;
-
+            <tr>
+                <td>${escapeHTML(tds[0]?.textContent || "")}</td>
+                <td>${escapeHTML(tds[1]?.textContent || "")}</td>
+                <td>${escapeHTML(tds[2]?.textContent || "")}</td>
+            </tr>`;
     });
-
 
     let noteRows = "";
-
-
-    document
-    .querySelectorAll("#noteBody tr")
-    .forEach(tr => {
-
-        let tds =
-            tr.querySelectorAll("td");
-
-
+    document.querySelectorAll("#noteBody tr").forEach((tr) => {
+        const tds = tr.querySelectorAll("td");
         noteRows += `
-
-        <tr>
-
-        <td class="printNote">
-            ${tds[0]?.innerText || ""}
-        </td>
-
-        </tr>
-
-        `;
-
+            <tr>
+                <td class="printNote">${escapeHTML(tds[0]?.textContent || "")}</td>
+            </tr>`;
     });
 
+    const selectedName =
+        $("slot").options[$("slot").selectedIndex]?.text || "पंडाल मिस्त्री";
 
-    let win =
-        window.open("");
-
+    const win = window.open("");
+    if (!win) return;
 
     win.document.write(`
-
     <html>
-
     <head>
-
     <title>Print</title>
-
     <style>
-
-    body{
-        font-family:Arial;
-        padding:12px;
-    }
-
-    h2{
-        text-align:center;
-        margin:5px 0 12px 0;
-        font-size:20px;
-    }
-
-    table{
-        width:100%;
-        border-collapse:collapse;
-        font-size:14px;
-        margin-top:8px;
-    }
-
-    th{
-        border:1px solid #000;
-        padding:6px;
-        background:#e5e5e5;
-        text-align:center;
-    }
-
-    td{
-        border:1px solid #000;
-        padding:6px;
-        text-align:center;
-    }
-
-    .printNote{
-        text-align:left !important;
-        padding-left:10px;
-    }
-
-    @media print{
-
-        body{
-            padding:5px;
+        body { font-family: Arial; padding: 12px; }
+        h2 { text-align: center; margin: 5px 0 12px 0; font-size: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+        th { border: 1px solid #000; padding: 6px; background: #e5e5e5; text-align: center; }
+        td { border: 1px solid #000; padding: 6px; text-align: center; }
+        .printNote { text-align: left !important; padding-left: 10px; }
+        @media print {
+            body { padding: 5px; }
+            table { page-break-inside: auto; }
+            tr { page-break-inside: avoid; page-break-after: auto; }
         }
-
-        table{
-            page-break-inside:auto;
-        }
-
-        tr{
-            page-break-inside:avoid;
-            page-break-after:auto;
-        }
-
-    }
-
     </style>
-
     </head>
-
     <body>
-
-    <h2>
-        🏠 ${
-            $("slot")
-            .options[
-                $("slot")
-                .selectedIndex
-            ]?.text || ""
-        }
-    </h2>
-
-
-    <table>
-
-    <tr>
-
-    <th>दिनांक</th>
-    <th>काम</th>
-    <th>जगह</th>
-
-    </tr>
-
-    ${mainRows}
-
-    </table>
-
-
-    <br>
-
-
-    <table>
-
-    <tr>
-
-    <th>नोट</th>
-
-    </tr>
-
-    ${noteRows}
-
-    </table>
-
-
+        <h2>⛺ ${escapeHTML(selectedName)}</h2>
+        <table>
+            <tr><th>दिनांक</th><th>काम</th><th>जगह</th></tr>
+            ${mainRows}
+        </table>
+        <br>
+        <table>
+            <tr><th>नोट</th></tr>
+            ${noteRows}
+        </table>
     </body>
-
     </html>
-
     `);
 
-
     win.document.close();
-
     win.focus();
-
     win.print();
-
 };
 
-
-/*
-==================================================
-START
-==================================================
-*/
+/* =====================================================
+   BACK BUTTON (SECURE LOGOUT TO LOGIN PAGE)
+===================================================== */
+history.pushState(null, "", location.href);
+window.addEventListener("popstate", function () {
+    adminLogout();
+});
 
 updateSecurityUI();
-loadPandalNames();
-
+loadData();
 </script>
-
 
 <script src="pwa.js"></script>
-
-
-<script>
-
-/*
-==================================================
-AUTO BACK TO ADMIN PASSWORD
-==================================================
-*/
-
-(function(){
-
-    history.pushState(
-        null,
-        "",
-        location.href
-    );
-
-
-    window.addEventListener(
-        "popstate",
-        function(){
-
-            localStorage.removeItem(
-                "login"
-            );
-
-
-            location.replace(
-                "index.html"
-            );
-
-        }
-    );
-
-})();
-
-</script>
 
 </body>
 </html>
