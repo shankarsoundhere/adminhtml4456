@@ -1,114 +1,98 @@
-<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport"
-content="width=device-width, initial-scale=1.0">
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>नाम करण</title>
 
-<title>change html</title><style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 
-body{
-    margin:0;
-    padding:12px;
-    font-family:Arial,sans-serif;
-    background:#f8f9fa;
-    color:#212529;
+<style>
+* {
+  box-sizing: border-box;
 }
 
-.box{
-    width:100%;
-    max-width:480px;
-    margin:auto;
+body {
+  margin: 0;
+  padding: 12px;
+  font-family: Arial, sans-serif;
+  background: #f8f9fa;
+  color: #212529;
 }
 
-.changeBtn{
-
-    width:100%;
-
-    display:flex;
-
-    align-items:center;
-
-    gap:14px;
-
-    padding:16px;
-
-    margin:12px 0;
-
-    box-sizing:border-box;
-
-    background:white;
-
-    border:1px solid #dee2e6;
-
-    border-radius:12px;
-
-    font-size:17px;
-
-    color:#212529;
-
-    cursor:pointer;
-
-    text-align:left;
-
-    box-shadow:none;
-
-    transition:0.15s;
-
+.box {
+  width: 100%;
+  max-width: 480px;
+  margin: auto;
 }
 
-.icon{
-    font-size:26px;
-    width:35px;
-    text-align:center;
+.changeBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  margin: 12px 0;
+  background: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  font-size: 17px;
+  color: #212529;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: none;
+  transition: 0.15s;
 }
 
-.text{
-    font-size:17px;
+.icon {
+  font-size: 26px;
+  width: 35px;
+  text-align: center;
 }
 
-.changeBtn:active{
-    transform:scale(0.98);
-    background:#f1f3f6;
+.text {
+  font-size: 17px;
 }
 
-</style></head><body><div class="box"><!-- =========================
-     LIGHT MISTRY
-========================= --><button
-class="changeBtn"
-onclick="openLight()"
-
-«»
-
-<span class="icon">💡</span>
-
-<span class="text">
-लाइट मिस्त्री
-</span></button><!-- =========================
-     PANDAL MISTRY
-========================= --><button
-class="changeBtn"
-onclick="openPandal()"
-
-«»
-
-<span class="icon">🏠</span>
-
-<span class="text">
-पंडाल मिस्त्री
-</span></button></div><script>
-
-function openLight(){
-
-    window.location.href =
-        "light-name.html?type=light";
-
+.changeBtn:active {
+  transform: scale(0.98);
+  background: #f1f3f6;
 }
+</style>
+</head>
 
+<body>
 
-function openPandal(){
+<div class="box">
 
-    window.location.href =
-        "pandal-name.html?type=pandal";
+  <!-- LIGHT MISTRY -->
+  <button type="button" class="changeBtn" data-href="light-name.html?type=light">
+    <span class="icon">💡</span>
+    <span class="text">लाइट मिस्त्री</span>
+  </button>
 
-}
+  <!-- PANDAL MISTRY -->
+  <button type="button" class="changeBtn" data-href="pandal-name.html?type=pandal">
+    <span class="icon">🏠</span>
+    <span class="text">पंडाल मिस्त्री</span>
+  </button>
 
+</div>
+
+<script type="module">
+import "./admin-guard.js";
+
+document.querySelectorAll(".changeBtn[data-href]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    window.location.href = btn.dataset.href;
+  });
+});
 </script>
+
+<script src="pwa.js"></script>
+
 </body>
 </html>
